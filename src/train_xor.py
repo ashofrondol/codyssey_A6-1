@@ -1,8 +1,8 @@
 """XOR 학습: 만든 프레임워크가 비선형 문제를 실제로 푸는지 확인한다.
 
-    uv run python train_xor.py                  # He 초기화, Adam, 100 epoch (명세 기준)
-    uv run python train_xor.py --init zero      # Zero 초기화 실패 재현
-    uv run python train_xor.py --init random --optimizer sgd --lr 0.5
+    uv run python src/train_xor.py                  # He 초기화, Adam, 100 epoch (명세 기준)
+    uv run python src/train_xor.py --init zero      # Zero 초기화 실패 재현
+    uv run python src/train_xor.py --init random --optimizer sgd --lr 0.5
 
 모델: 2 → 8 (ReLU) → 1 (sigmoid), 손실: 이진 교차 엔트로피(BCE).
 데이터가 4개뿐이라 1 epoch = 4개 전체로 한 번 갱신(full batch)이다.

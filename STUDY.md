@@ -15,7 +15,7 @@
 - [6단계: 학습 루프와 옵티마이저](#6단계-학습-루프와-옵티마이저)
 - [7단계: 가중치 초기화](#7단계-가중치-초기화)
 - [8단계: 정규화와 활성화 함수 (보너스)](#8단계-정규화와-활성화-함수-보너스)
-- [평가 대비: 질문과 짧은 답](#평가-대비-질문과-짧은-답)
+- [복습: 핵심 질문과 짧은 답](#복습-핵심-질문과-짧은-답)
 - [추천 진행 방식](#추천-진행-방식)
 
 ---
@@ -35,7 +35,7 @@
 
 ## 1단계: Tensor와 계산 그래프
 
-코드: `core/tensor.py`, `core/autograd.py`
+코드: `src/core/tensor.py`, `src/core/autograd.py`
 
 | 개념 | 뜻 | 이 저장소에서 |
 |---|---|---|
@@ -62,17 +62,17 @@
 
 x가 두 경로(곱셈과 덧셈)로 z에 영향을 주므로, 두 경로의 기울기 1과 3을 **더한다**. 그래서 코드는 `=`가 아니라 `+=`를 쓴다.
 
-**공부 포인트**: `core/tensor.py`에서 `__add__`, `__mul__`, `__matmul__` 세 개만 먼저 읽고, 위 예제를 직접 실행해 x.grad가 4인지 확인한다.
+**공부 포인트**: `src/core/tensor.py`에서 `__add__`, `__mul__`, `__matmul__` 세 개만 먼저 읽고, 위 예제를 직접 실행해 x.grad가 4인지 확인한다.
 
 ```bash
-uv run python -c "from core import Tensor; x=Tensor(2.); y=Tensor(3.); z=x*y+x; z.backward(); print(x.grad, y.grad)"
+cd src && uv run python -c "from core import Tensor; x=Tensor(2.); y=Tensor(3.); z=x*y+x; z.backward(); print(x.grad, y.grad)"
 ```
 
 ---
 
 ## 2단계: 연산마다의 국소 미분
 
-코드: `core/tensor.py`의 각 연산의 `_bw` 함수. 모든 `_bw`는 "받은 기울기 g × 국소 미분"을 입력에 더한다.
+코드: `src/core/tensor.py`의 각 연산의 `_bw` 함수. 모든 `_bw`는 "받은 기울기 g × 국소 미분"을 입력에 더한다.
 
 | 연산 | 순전파 | 역전파 (입력에 더하는 값) | 숫자 예시 (g = 1) |
 |---|---|---|---|
@@ -100,7 +100,7 @@ uv run python -c "from core import Tensor; x=Tensor(2.); y=Tensor(3.); z=x*y+x; 
 
 ## 3단계: 브로드캐스팅과 기울기
 
-코드: `core/autograd.py`의 `unbroadcast`
+코드: `src/core/autograd.py`의 `unbroadcast`
 
 | 순전파 | 무슨 일이 일어났나 | 역전파 |
 |---|---|---|
@@ -118,7 +118,7 @@ uv run python -c "from core import Tensor; x=Tensor(2.); y=Tensor(3.); z=x*y+x; 
 
 ## 4단계: 기울기 검증
 
-코드: `core/gradcheck.py`, `gradient_check.py` · 문서: [verification_report.md](verification_report.md)
+코드: `src/core/gradcheck.py`, `gradient_check.py` · 문서: [verification_report.md](verification_report.md)
 
 | 개념 | 공식 | 숫자 예시 |
 |---|---|---|
@@ -136,13 +136,13 @@ uv run python -c "from core import Tensor; x=Tensor(2.); y=Tensor(3.); z=x*y+x; 
 - **ReLU의 꺾인 점(x = 0)을 피한다**: 거기서는 미분이 정의되지 않아, 수치 미분이 0과 1 사이 아무 값이나 낸다.
 - **Σ 출력 대신 Σ (출력 × 무작위 R)을 손실로 쓴다**: softmax처럼 출력 합이 항상 1이면 기울기가 0이 되어 아무것도 검증하지 못한다.
 
-**공부 포인트**: `core/tensor.py`의 sigmoid `_bw`에서 `(1.0 - s)`를 일부러 지우고 `gradient_check.py`를 돌려 FAIL이 나는지 본다. 확인한 뒤 원래대로 되돌린다.
+**공부 포인트**: `src/core/tensor.py`의 sigmoid `_bw`에서 `(1.0 - s)`를 일부러 지우고 `gradient_check.py`를 돌려 FAIL이 나는지 본다. 확인한 뒤 원래대로 되돌린다.
 
 ---
 
 ## 5단계: 레이어와 손실 함수
 
-코드: `nn/layers.py`, `nn/losses.py`
+코드: `src/nn/layers.py`, `src/nn/losses.py`
 
 | 레이어·손실 | 순전파 | 역전파의 핵심 | 숫자 예시 |
 |---|---|---|---|
@@ -165,7 +165,7 @@ uv run python -c "from core import Tensor; x=Tensor(2.); y=Tensor(3.); z=x*y+x; 
 
 ## 6단계: 학습 루프와 옵티마이저
 
-코드: `optim/optimizers.py`, `train_xor.py`, `train_mnist.py`
+코드: `src/optim/optimizers.py`, `train_xor.py`, `train_mnist.py`
 
 **학습 한 걸음**
 
@@ -195,7 +195,7 @@ opt.step()           ④ grad로 파라미터 고치기 (no_grad 안에서)
 
 ## 7단계: 가중치 초기화
 
-코드: `nn/init.py` · 문서: [experiment_report.md](experiment_report.md)
+코드: `src/nn/init.py` · 문서: [experiment_report.md](experiment_report.md)
 
 | 초기화 | 분포 | n_in = 784일 때 표준편차 | 맞는 활성화 |
 |---|---|---|---|
@@ -222,13 +222,13 @@ opt.step()           ④ grad로 파라미터 고치기 (no_grad 안에서)
 
 **Zero Init의 대칭성**: 모든 뉴런이 같은 값에서 시작하면 같은 입력을 받아 같은 출력을 내고, 같은 기울기를 받아 똑같이 바뀐다. 뉴런 8개가 끝까지 복사본이라 뉴런 1개와 같다. 무작위 초기화가 "대칭 깨기"를 한다. 편향은 0이어도 된다(가중치가 이미 다르므로).
 
-**공부 포인트**: `uv run python train_xor.py --init zero`와 `--init he`를 돌려 첫 층 가중치를 비교한다. `figures/init_zero_symmetry.png`의 가운데 그림(모든 칸이 같은 색)이 대칭성이다.
+**공부 포인트**: `uv run python src/train_xor.py --init zero`와 `--init he`를 돌려 첫 층 가중치를 비교한다. `figures/init_zero_symmetry.png`의 가운데 그림(모든 칸이 같은 색)이 대칭성이다.
 
 ---
 
 ## 8단계: 정규화와 활성화 함수 (보너스)
 
-코드: `nn/layers.py`의 `Dropout`, `optim/optimizers.py`의 `weight_decay` · 실험: `experiment_bonus.py`
+코드: `src/nn/layers.py`의 `Dropout`, `src/optim/optimizers.py`의 `weight_decay` · 실험: `experiment_bonus.py`
 
 | 개념 | 공식 | 뜻 |
 |---|---|---|
@@ -248,7 +248,7 @@ opt.step()           ④ grad로 파라미터 고치기 (no_grad 안에서)
 
 ---
 
-## 평가 대비: 질문과 짧은 답
+## 복습: 핵심 질문과 짧은 답
 
 | 질문 | 짧은 답 | 자세히 |
 |---|---|---|
@@ -261,14 +261,13 @@ opt.step()           ④ grad로 파라미터 고치기 (no_grad 안에서)
 | Adam의 Momentum + RMSProp 결합은? | m(기울기 평균) = Momentum, v(기울기 제곱 평균) = RMSProp. m̂ / √v̂로 방향을 크기로 나눈다 | 6단계 |
 | 브로드캐스팅 차원의 축소는? | 순전파에서 복사된 축은 역전파에서 그 축으로 합친다. 새로 붙은 축은 sum(axis=0), 크기 1이던 축은 sum(keepdims=True) | 3단계 |
 | He가 ReLU에 맞는 이유(수학)? | Var(z) = n_in Var(w) E[a²], ReLU가 E[a²]를 반으로. 배율 ½ n_in Var(w) = 1 → Var(w) = 2/n_in | 7단계, [실험 리포트 D](experiment_report.md#d-깊은-신경망-소실과-폭주) |
-| Zero Init 실패를 보여 달라 | `uv run python train_xor.py --init zero` → loss 0.6931 그대로, 첫 층 W 모두 0 | [README](README.md#zero-init의-대칭성-문제) |
 
 ---
 
 ## 추천 진행 방식
 
-1. **엔진 읽기** (1~3단계): `core/tensor.py`의 `__add__`, `__mul__`, `__matmul__`, `sum` → `core/autograd.py`의 `backward`, `unbroadcast` 순서로 읽는다. 1단계의 `x * y + x` 예제를 직접 실행한다.
-2. **검증 돌려 보기** (4단계): `uv run python gradient_check.py`를 실행하고 로그를 읽는다. sigmoid 미분을 일부러 틀려 보고 FAIL을 확인한 뒤 되돌린다.
+1. **엔진 읽기** (1~3단계): `src/core/tensor.py`의 `__add__`, `__mul__`, `__matmul__`, `sum` → `src/core/autograd.py`의 `backward`, `unbroadcast` 순서로 읽는다. 1단계의 `x * y + x` 예제를 직접 실행한다.
+2. **검증 돌려 보기** (4단계): `uv run python src/gradient_check.py`를 실행하고 로그를 읽는다. sigmoid 미분을 일부러 틀려 보고 FAIL을 확인한 뒤 되돌린다.
 3. **학습 돌려 보기** (5~6단계): `train_xor.py`를 읽고 실행한다. `--optimizer sgd`, `--lr`을 바꿔 본다. `train_mnist.py`로 96%를 확인한다.
 4. **초기화 실험** (7단계): `experiment_init.py`를 실행하고 그래프 4장을 [실험 리포트](experiment_report.md)의 설명과 대조한다. "XOR에서는 왜 Random과 He가 비슷했나"를 스스로 설명해 본다.
 5. **보너스** (8단계): `experiment_bonus.py`를 실행한다. Dropout 비율이나 L2 크기를 바꿔 테스트 정확도가 어떻게 달라지는지 본다.

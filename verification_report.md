@@ -2,15 +2,15 @@
 
 이 리포트는 역전파로 구한 기울기(해석적 기울기)가 맞는지, 수치 미분으로 구한 기울기와 비교해 확인한 결과다.
 
-- 실행: `uv run python gradient_check.py`
+- 실행: `uv run python src/gradient_check.py`
 - 실행 로그 원본: [`logs/gradient_check.log`](logs/gradient_check.log)
-- 코드: [`gradient_check.py`](gradient_check.py), [`core/gradcheck.py`](core/gradcheck.py)
+- 코드: [`gradient_check.py`](src/gradient_check.py), [`src/core/gradcheck.py`](src/core/gradcheck.py)
 
 ## 결론
 
 | 항목 | 명세 기준 | 결과 | 통과 |
 |---|---|---|---|
-| 수치 미분 공식 | [f(x+ε) − f(x−ε)] / (2ε), ε = 1e-5 | `core/gradcheck.py`의 `numerical_gradient`, `EPS = 1e-5` | ✅ |
+| 수치 미분 공식 | [f(x+ε) − f(x−ε)] / (2ε), ε = 1e-5 | `src/core/gradcheck.py`의 `numerical_gradient`, `EPS = 1e-5` | ✅ |
 | 상대 오차 | 모든 레이어 1e-7 이하 | 43개 항목 모두 통과, 가장 큰 오차 **7.7e-11** | ✅ |
 | 대상 | 모든 레이어 | 필수: Linear, ReLU, Sigmoid, Softmax<br>보너스: Tanh, LeakyReLU, ELU, Dropout<br>그 밖에: 사칙연산, 행렬 곱, 브로드캐스팅, 손실 4종, 전체 MLP | ✅ |
 | 버그를 잡는가 | (추가 확인) | 일부러 틀린 미분 2개를 넣으면 상대 오차 0.45, 0.47로 FAIL | ✅ |
@@ -49,7 +49,7 @@
 - **편향에 0이 아닌 값을 넣는다**: 편향이 0이면 일부 계산이 우연히 맞아 보일 수 있다.
 - **float64로 계산한다**: float32는 유효숫자가 약 7자리라 1e-7 기준을 판정할 수 없다. 반올림 오차만으로 1e-4 정도가 생긴다.
 - **Dropout은 같은 마스크를 쓴다**: 매번 같은 시드로 마스크를 만든다. 그래야 수치 미분의 f(x+ε)와 f(x−ε)가 같은 뉴런을 끈 상태에서 비교된다.
-- **브로드캐스팅을 따로 확인한다**: (4, 3) + (3,), (4, 3) − (4, 1)처럼 모양이 다른 덧셈·뺄셈·곱셈·나눗셈을 따로 검사한다. 늘어난 축의 기울기를 합쳐 원래 모양으로 되돌리는지(`core/autograd.py`의 `unbroadcast`) 확인하기 위해서다.
+- **브로드캐스팅을 따로 확인한다**: (4, 3) + (3,), (4, 3) − (4, 1)처럼 모양이 다른 덧셈·뺄셈·곱셈·나눗셈을 따로 검사한다. 늘어난 축의 기울기를 합쳐 원래 모양으로 되돌리는지(`src/core/autograd.py`의 `unbroadcast`) 확인하기 위해서다.
 - **같은 값을 두 번 쓰는 경우도 확인한다**: A*A + A처럼 한 값이 여러 경로로 출력에 영향을 주면, 기울기를 경로마다 **더해야** 한다. backward가 기울기를 덮어쓰지 않고 `+=`로 더하는지 확인한다.
 
 ### 4. 대조 실험: 검사기가 실제로 버그를 잡는가

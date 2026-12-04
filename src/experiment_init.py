@@ -1,6 +1,6 @@
 """초기화 비교 실험: Zero / Random / He (+ Xavier)가 학습에 주는 영향을 재현하고 그래프로 남긴다.
 
-    uv run python experiment_init.py        # 약 1분. 그래프는 figures/, 로그는 logs/experiment_init.log
+    uv run python src/experiment_init.py        # 약 1분. 그래프는 figures/, 로그는 logs/experiment_init.log
 
 실험 구성
   A. XOR (명세 필수): 2 → 8 (ReLU) → 1, 100 epoch, seed 20개. 명세 예시처럼 Loss 곡선을 한 그래프에 겹친다.
