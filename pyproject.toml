@@ -1,0 +1,12 @@
+[project]
+name = "codyssey-a6-1"
+version = "0.1.0"
+description = "NumPy로 만든 미니 딥러닝 프레임워크 (AutoGrad, Gradient Checking, 초기화 실험)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.0",
+    "matplotlib>=3.8",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,18 @@
+MNIST: 학습 (60000, 784), 테스트 (10000, 784), 픽셀 0~1로 정규화
+모델: Sequential(
+  (0) Linear(784, 256, init='he')
+  (1) ReLU()
+  (2) Linear(256, 128, init='he')
+  (3) ReLU()
+  (4) Linear(128, 10, init='he')
+)
+파라미터 235,146개, init=he, optimizer=adam(lr=0.001), batch=64, seed=0
+학습 전 테스트 정확도: 12.93%
+epoch 1 iter  200/938  최근 200 배치 평균 loss 0.4576
+epoch 1 iter  400/938  최근 200 배치 평균 loss 0.2111
+epoch 1 iter  600/938  최근 200 배치 평균 loss 0.1649
+epoch 1 iter  800/938  최근 200 배치 평균 loss 0.1427
+== epoch 1 끝: 학습 loss 평균 0.2263, 테스트 정확도 96.64% (17.2초)
+
+최종: 학습 정확도 97.15%, 테스트 정확도 96.64%
+명세 기준 (1 epoch 정확도 80% 이상): 통과

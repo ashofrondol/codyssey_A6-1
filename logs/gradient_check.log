@@ -1,0 +1,61 @@
+Gradient Check  (수치 미분 ε = 1e-05, 통과 기준: 상대 오차 ≤ 1e-07, seed = 0)
+
+=== 1. Tensor 연산 (사칙연산, 행렬 곱, 브로드캐스팅) ===
+[Pass] add (a + b)                A              shape=(4, 3)    Analytic: -2.203510, Numerical: -2.203510, Diff: 5.3e-12
+[Pass] add (a + b)                B              shape=(4, 3)    Analytic: -2.203510, Numerical: -2.203510, Diff: 5.6e-12
+[Pass] add broadcast (A + b)      A              shape=(4, 3)    Analytic: -2.203510, Numerical: -2.203510, Diff: 1.1e-11
+[Pass] add broadcast (A + b)      b              shape=(3,)      Analytic: -1.552383, Numerical: -1.552383, Diff: 1.7e-11
+[Pass] sub broadcast (A - b)      A              shape=(4, 3)    Analytic: -2.203510, Numerical: -2.203510, Diff: 8.7e-12
+[Pass] sub broadcast (A - b)      b              shape=(4, 1)    Analytic:  2.282256, Numerical:  2.282256, Diff: 9.5e-12
+[Pass] mul broadcast (A * b)      A              shape=(4, 3)    Analytic:  1.638308, Numerical:  1.638308, Diff: 4.2e-12
+[Pass] mul broadcast (A * b)      b              shape=(3,)      Analytic: -1.664230, Numerical: -1.664230, Diff: 7.3e-12
+[Pass] div (A / P)                A              shape=(4, 3)    Analytic:  1.801776, Numerical:  1.801776, Diff: 1.0e-11
+[Pass] div (A / P)                P              shape=(4, 3)    Analytic:  1.036859, Numerical:  1.036859, Diff: 4.4e-11
+[Pass] div broadcast (A / b)      A              shape=(4, 3)    Analytic:  1.510247, Numerical:  1.510247, Diff: 8.2e-12
+[Pass] div broadcast (A / b)      b              shape=(4, 1)    Analytic: -1.067943, Numerical: -1.067943, Diff: 4.2e-11
+[Pass] pow (A ** 3)               A              shape=(4, 3)    Analytic:  6.342848, Numerical:  6.342848, Diff: 2.8e-11
+[Pass] matmul (A @ M)             A              shape=(4, 3)    Analytic: -3.997131, Numerical: -3.997131, Diff: 7.2e-12
+[Pass] matmul (A @ M)             M              shape=(3, 5)    Analytic: -3.576161, Numerical: -3.576161, Diff: 8.7e-12
+[Pass] mean                       A              shape=(4, 3)    Analytic: -0.183626, Numerical: -0.183626, Diff: 7.4e-12
+[Pass] sum(axis=0)                A              shape=(4, 3)    Analytic:  1.638308, Numerical:  1.638308, Diff: 4.3e-12
+[Pass] sum(axis=0)                b              shape=(3,)      Analytic: -1.664230, Numerical: -1.664230, Diff: 3.5e-12
+[Pass] exp                        A              shape=(4, 3)    Analytic: -2.296480, Numerical: -2.296480, Diff: 1.1e-11
+[Pass] log                        P              shape=(4, 3)    Analytic:  1.801776, Numerical:  1.801776, Diff: 1.8e-11
+[Pass] reuse (A*A + A)            A              shape=(4, 3)    Analytic: -2.385634, Numerical: -2.385634, Diff: 2.4e-12
+
+=== 2. 레이어 (파라미터와 입력 x의 기울기) ===
+[Pass] Linear_1 (he)              W              shape=(5, 4)    Analytic:  5.381639, Numerical:  5.381639, Diff: 1.1e-11
+[Pass] Linear_1 (he)              b              shape=(4,)      Analytic:  4.542474, Numerical:  4.542474, Diff: 6.6e-12
+[Pass] Linear_1 (he)              x              shape=(6, 5)    Analytic: -4.330666, Numerical: -4.330666, Diff: 1.1e-11
+[Pass] Linear_2 (xavier)          W              shape=(4, 4)    Analytic: -19.686881, Numerical: -19.686881, Diff: 1.2e-11
+[Pass] Linear_2 (xavier)          b              shape=(4,)      Analytic:  4.542474, Numerical:  4.542474, Diff: 1.2e-11
+[Pass] ReLU()                     x              shape=(6, 5)    Analytic:  1.647339, Numerical:  1.647339, Diff: 1.3e-11
+[Pass] Sigmoid()                  x              shape=(6, 5)    Analytic:  0.444870, Numerical:  0.444870, Diff: 1.6e-11
+[Pass] Softmax()                  x              shape=(6, 5)    Analytic: -0.420242, Numerical: -0.420242, Diff: 1.9e-11
+[Pass] Tanh()                     x              shape=(6, 5)    Analytic:  1.674340, Numerical:  1.674340, Diff: 1.6e-11
+[Pass] LeakyReLU(0.1)             x              shape=(6, 5)    Analytic:  1.647339, Numerical:  1.647339, Diff: 2.0e-11
+[Pass] ELU(1.0)                   x              shape=(6, 5)    Analytic:  1.647339, Numerical:  1.647339, Diff: 2.6e-11
+[Pass] Dropout(p=0.3, train)      x              shape=(6, 5)    Analytic: -2.777521, Numerical: -2.777521, Diff: 2.3e-11
+
+=== 3. 손실 함수 ===
+[Pass] MSE                        z              shape=(6, 4)    Analytic:  0.298875, Numerical:  0.298875, Diff: 3.8e-11
+[Pass] BCE(sigmoid(z))            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 2.5e-11
+[Pass] BCE with logits            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 1.8e-11
+[Pass] CrossEntropy (log_softmax) z              shape=(6, 4)    Analytic: -0.159777, Numerical: -0.159777, Diff: 4.4e-11
+
+=== 4. 전체 모델 (Linear → ReLU → Linear → Softmax 교차 엔트로피, 모든 파라미터) ===
+[Pass] MLP 5-8-8-3                0_Linear_W     shape=(5, 8)    Analytic: -0.475975, Numerical: -0.475975, Diff: 5.4e-11
+[Pass] MLP 5-8-8-3                0_Linear_b     shape=(8,)      Analytic:  0.220992, Numerical:  0.220992, Diff: 7.7e-11
+[Pass] MLP 5-8-8-3                2_Linear_W     shape=(8, 8)    Analytic:  0.611698, Numerical:  0.611698, Diff: 4.5e-11
+[Pass] MLP 5-8-8-3                2_Linear_b     shape=(8,)      Analytic:  0.270863, Numerical:  0.270863, Diff: 4.4e-11
+[Pass] MLP 5-8-8-3                4_Linear_W     shape=(8, 3)    Analytic: -0.638525, Numerical: -0.638525, Diff: 5.0e-11
+[Pass] MLP 5-8-8-3                4_Linear_b     shape=(3,)      Analytic: -0.186818, Numerical: -0.186818, Diff: 2.2e-11
+
+=== 5. 대조 실험: 일부러 틀린 역전파를 넣으면 잡아내는가 (판정에는 넣지 않는다) ===
+[FAIL] buggy sigmoid (σ' = σ)     상대 오차 4.50e-01  → 버그를 잡았다 (기대한 결과)
+[FAIL] buggy Linear (b 합 누락)      상대 오차 4.74e-01  → 버그를 잡았다 (기대한 결과)
+
+=== 요약 ===
+검사 43개, 통과 43개, 실패 0개
+가장 큰 상대 오차: 7.70e-11 (MLP 5-8-8-3.0_Linear_b)
+All gradient checks passed! Maximum difference: 7.7e-11 < 1e-07 ✓
