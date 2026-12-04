@@ -24,7 +24,7 @@ FILES = {
     "test_images": ("t10k-images-idx3-ubyte.gz", 2051, 10000),
     "test_labels": ("t10k-labels-idx1-ubyte.gz", 2049, 10000),
 }
-DEFAULT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "mnist")
+DEFAULT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "mnist")
 
 
 def download(filename, data_dir=DEFAULT_DIR):

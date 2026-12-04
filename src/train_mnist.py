@@ -1,7 +1,7 @@
 """MNIST 분류: 손글씨 숫자 60,000장으로 1 epoch 학습하고 테스트 10,000장으로 정확도를 잰다.
 
-    uv run python train_mnist.py                     # 784 → 256 → 128 → 10, He, Adam, 1 epoch
-    uv run python train_mnist.py --epochs 3 --init xavier
+    uv run python src/train_mnist.py                     # 784 → 256 → 128 → 10, He, Adam, 1 epoch
+    uv run python src/train_mnist.py --epochs 3 --init xavier
 
 데이터는 data_utils.mnist가 UBYTE 파일을 직접 파싱해 읽고, DataLoader가 미니배치로 자른다.
 성공 기준(명세): 1 epoch 정확도 80% 이상.
@@ -42,7 +42,8 @@ def main():
     args = ap.parse_args()
     lr = args.lr if args.lr is not None else (0.001 if args.optimizer == "adam" else 0.05)
 
-    log = Logger("train_mnist.log")
+    default = args.init == "he" and args.optimizer == "adam"
+    log = Logger("train_mnist.log" if default else f"train_mnist_{args.init}_{args.optimizer}.log")
     rng = np.random.default_rng(args.seed)
     Xtr, ytr, Xte, yte = load_mnist()
     log(f"MNIST: 학습 {Xtr.shape}, 테스트 {Xte.shape}, 픽셀 0~1로 정규화")

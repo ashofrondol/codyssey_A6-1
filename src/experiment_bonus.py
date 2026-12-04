@@ -1,6 +1,6 @@
 """보너스 실험: (1) Dropout과 L2 정규화의 과적합 억제, (2) 활성화 함수 비교.
 
-    uv run python experiment_bonus.py      # 약 5분. 그래프는 figures/, 로그는 logs/experiment_bonus.log
+    uv run python src/experiment_bonus.py      # 약 7~8분. 그래프는 figures/, 로그는 logs/experiment_bonus.log
 
 (1) 정규화: 과적합이 잘 일어나도록 MNIST 학습 데이터 1,000장만 쓰고, 큰 모델(784 → 512 → 512 → 10)을
     100 epoch 학습한다. 정규화 없음 / Dropout 0.5 / L2 1e-3 / 둘 다 를 비교한다.

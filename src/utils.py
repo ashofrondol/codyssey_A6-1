@@ -2,7 +2,7 @@
 
 import os
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 저장소 맨 위 (src/의 부모)
 LOG_DIR = os.path.join(ROOT, "logs")
 FIG_DIR = os.path.join(ROOT, "figures")
 

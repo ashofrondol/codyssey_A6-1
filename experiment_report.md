@@ -2,7 +2,7 @@
 
 가중치 초기화(Zero / Random / He, 그리고 Xavier)가 학습에 주는 영향을 재현하고 분석한 결과다. 뒤쪽에 보너스 실험(Dropout·L2 정규화, 활성화 함수 비교)도 정리했다.
 
-- 실행: `uv run python experiment_init.py` (약 1분), `uv run python experiment_bonus.py` (약 5분)
+- 실행: `uv run python src/experiment_init.py` (약 1분), `uv run python src/experiment_bonus.py` (약 7~8분)
 - 로그 원본: [`logs/experiment_init.log`](logs/experiment_init.log), [`logs/experiment_bonus.log`](logs/experiment_bonus.log)
 - 그래프: [`figures/`](figures/)
 - 재현성: XOR은 seed 0~19의 20번, 나머지 실험은 seed 0으로 고정했다. 같은 명령을 다시 실행하면 같은 숫자가 나온다.
@@ -21,6 +21,8 @@
 ## A. XOR (명세 필수 실험)
 
 **설정**: 2 → 8 (ReLU) → 1 (sigmoid), BCE, full batch(4개), 100 epoch, seed 0~19. 옵티마이저는 Adam(lr 0.05)과 SGD(lr 0.5) 두 가지로 했다.
+
+![XOR 모델 아키텍처](figures/arch_xor.png)
 
 ![XOR 초기화 비교](figures/init_xor_loss.png)
 
@@ -73,7 +75,9 @@
 
 ## C. MNIST: 층이 넓으면 초기화 크기가 중요해진다
 
-**설정**: 784 → 256 → 256 → 10 (ReLU), 교차 엔트로피, SGD lr 0.05, batch 64, 1 epoch(938번 갱신), seed 0. 테스트 10,000장으로 평가했다.
+**설정**: 784 → 256 → 256 → 10 (ReLU), 교차 엔트로피, SGD lr 0.05, batch 64, 1 epoch(938번 갱신), seed 0. 테스트 10,000장으로 평가했다. 이 절과 D절, 보너스 실험에 쓴 모델 구조는 아래 그림과 같다.
+
+![실험에 쓴 모델 아키텍처](figures/arch_experiments.png)
 
 ![MNIST 초기화 비교](figures/init_mnist_loss.png)
 
@@ -163,12 +167,12 @@ He는 배율이 정확히 1이 되도록 Var(w) = 2/n_in을 고른 것이다. �
 
 - **Dropout이 가장 효과가 컸다.** 테스트 정확도를 0.8%p 올리고 과적합 차이를 9.4%p에서 8.6%p로 줄였다. 학습 때 뉴런의 절반을 무작위로 끄면, 특정 뉴런 몇 개에 기대 1,000장을 외우는 것이 어려워진다.
 - **L2의 효과는 작았다(+0.3%p).** 이유로 생각할 수 있는 것은 다음과 같다.
-  - 이 구현은 L2를 기울기에 더한 뒤 Adam에 넣는 고전적인 방식이다(`optim/optimizers.py`).
+  - 이 구현은 L2를 기울기에 더한 뒤 Adam에 넣는 고전적인 방식이다(`src/optim/optimizers.py`).
   - Adam은 기울기를 "최근 평균 크기"로 나누므로, 가중치가 큰 방향일수록 감쇠 항(λW)도 함께 나눠져 작아진다.
   - 이 문제 때문에 감쇠를 Adam 계산 밖에서 직접 빼는 **AdamW**(Loshchilov & Hutter, 2019)가 나왔다.
 - **둘을 함께 써도 더해지지 않았다.** 정규화는 "더 많이 = 더 좋음"이 아니다. 데이터와 모델 크기에 맞게 강도를 골라야 한다.
 - 어느 설정이든 학습 정확도는 100%라서, 1,000장으로는 과적합 자체를 없애지는 못했다. 과적합을 근본적으로 줄이는 방법은 데이터를 늘리는 것이다(같은 구조를 60,000장으로 학습하면 1 epoch에 93~97%).
-- Dropout은 학습과 평가에서 다르게 동작한다(`nn/layers.py`의 `Dropout`). 학습 때는 남긴 뉴런을 1/(1 − p)배 키운다(Inverted Dropout). 그래서 평가 때(`model.eval()`)는 아무것도 하지 않아도 기댓값이 같다.
+- Dropout은 학습과 평가에서 다르게 동작한다(`src/nn/layers.py`의 `Dropout`). 학습 때는 남긴 뉴런을 1/(1 − p)배 키운다(Inverted Dropout). 그래서 평가 때(`model.eval()`)는 아무것도 하지 않아도 기댓값이 같다.
 
 ## 보너스 2. 활성화 함수 비교
 

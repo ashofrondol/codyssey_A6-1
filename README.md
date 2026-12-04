@@ -8,12 +8,13 @@
 
 - [프로젝트 개요](#프로젝트-개요)
 - [실험 결과 요약](#실험-결과-요약)
+- [모델 아키텍처](#모델-아키텍처)
 - [설치 방법](#설치-방법)
 - [실행 방법](#실행-방법)
 - [모듈 구조](#모듈-구조)
 - [사용 예시](#사용-예시)
 - [핵심 동작 설명](#핵심-동작-설명)
-- [평가 항목별 위치](#평가-항목별-위치)
+- [요구 사항별 위치](#요구-사항별-위치)
 - [할 일](#할-일)
 - [보너스 과제](#보너스-과제)
 - [데이터셋](#데이터셋)
@@ -30,9 +31,9 @@ PyTorch 같은 프레임워크 없이 **NumPy만으로 작은 딥러닝 프레�
 
 | 단계 | 한 일 | 결과물 |
 |---|---|---|
-| **구현** | Tensor와 AutoGrad 엔진, 레이어 8종, 초기화 4종, 손실 4종, 옵티마이저 2종, MNIST 로더 | [`core/`](core/), [`nn/`](nn/), [`optim/`](optim/), [`data_utils/`](data_utils/) |
-| **검증** | 모든 연산과 레이어의 역전파 기울기를 수치 미분과 비교 | [`gradient_check.py`](gradient_check.py), [검증 리포트](verification_report.md) |
-| **실험** | XOR, MNIST로 정상 동작 확인. Zero / Random / He (+ Xavier) 초기화 비교 | [`train_xor.py`](train_xor.py), [`train_mnist.py`](train_mnist.py), [`experiment_init.py`](experiment_init.py), [실험 리포트](experiment_report.md) |
+| **구현** | Tensor와 AutoGrad 엔진, 레이어 8종, 초기화 4종, 손실 4종, 옵티마이저 2종, MNIST 로더 | [`core/`](src/core/), [`nn/`](src/nn/), [`optim/`](src/optim/), [`data_utils/`](src/data_utils/) |
+| **검증** | 모든 연산과 레이어의 역전파 기울기를 수치 미분과 비교 | [`gradient_check.py`](src/gradient_check.py), [검증 리포트](verification_report.md) |
+| **실험** | XOR, MNIST로 정상 동작 확인. Zero / Random / He (+ Xavier) 초기화 비교 | [`train_xor.py`](src/train_xor.py), [`train_mnist.py`](src/train_mnist.py), [`experiment_init.py`](src/experiment_init.py), [실험 리포트](experiment_report.md) |
 
 딥러닝 학습이 실패하는 원인은 대부분 눈에 보이지 않는 수식 오류나 초기 설정의 작은 차이에서 온다. 그래서 세 가지를 직접 확인했다.
 1. 만든 엔진이 맞는지 기울기 검증으로 **증명**한다.
@@ -44,9 +45,9 @@ PyTorch 같은 프레임워크 없이 **NumPy만으로 작은 딥러닝 프레�
 | 항목 | 명세 기준 | 결과 | 통과 |
 |---|---|---|---|
 | Gradient Check (모든 레이어) | 상대 오차 1e-7 이하 | 43개 항목 모두 통과, 최대 **7.7e-11** ([로그](logs/gradient_check.log)) | ✅ |
-| 수치 미분 ε | 1e-5 | `core/gradcheck.py`의 `EPS = 1e-5`, 중심차분 | ✅ |
+| 수치 미분 ε | 1e-5 | `src/core/gradcheck.py`의 `EPS = 1e-5`, 중심차분 | ✅ |
 | XOR (He Init) | 100 Epoch 내 Loss < 0.1 또는 정확도 95% 이상 | 100 epoch 뒤 loss **0.0298**, 정확도 **100%** (63 epoch에 0.1 아래, seed 0)<br>seed 20개 모두 통과 | ✅ |
-| MNIST 분류 | 1 Epoch 정확도 80% 이상 | 테스트 정확도 **96.64%** (784 → 256 → 128 → 10, He, Adam, 9초) | ✅ |
+| MNIST 분류 | 1 Epoch 정확도 80% 이상 | 테스트 정확도 **96.64%** (784 → 256 → 128 → 10, He, Adam, 17초) | ✅ |
 | Zero Init 실패 재현 | 50 Epoch 후 Loss 감소 없음 | 50 epoch 0.6932, 100 epoch **0.6931** (ln 2 그대로, seed 20개 모두)<br>MNIST도 2.30 그대로 | ✅ |
 | 초기화 비교 실험 | Zero/Random/He 3종, 그래프 `figures/` | Xavier까지 4종, 실험 4가지, 그래프 4장 ([실험 리포트](experiment_report.md)) | ✅ |
 | (보너스) Dropout·L2 | 과적합 억제 확인 | Dropout이 테스트 정확도 +0.8%p, 과적합 차이 9.4 → 8.6%p | ✅ |
@@ -66,6 +67,22 @@ PyTorch 같은 프레임워크 없이 **NumPy만으로 작은 딥러닝 프레�
 - **XOR에서는 Random과 He가 비슷했다.** 입력이 2개라 He의 표준편차 √(2/2) = 1이 Random과 같기 때문이다. 초기화 크기의 효과는 층이 넓고 깊을수록 커진다.
 
 ![XOR 초기화 비교](figures/init_xor_loss.png)
+
+## 모델 아키텍처
+
+AlexNet 논문(Krizhevsky et al., 2012)의 구조 그림처럼, 층마다 출력을 상자로 그렸다. 상자 높이는 뉴런 수의 제곱근에 비례하고, 상자 사이의 선 묶음은 완전연결(앞 층의 모든 뉴런이 다음 층의 모든 뉴런과 연결)을 뜻한다. 아래 칸의 W는 가중치 행렬 크기, 괄호는 그 층의 파라미터 수(W + b)다. 그림은 `uv run python src/draw_architecture.py`로 다시 만든다.
+
+**MNIST 분류 모델** (`src/train_mnist.py`): 28 × 28 이미지를 784칸 한 줄로 편 뒤 256 → 128 → 10으로 줄인다. 마지막 10개는 Softmax를 거쳐 숫자 0~9일 확률이 되고, 교차 엔트로피로 손실을 잰다. 파라미터는 235,146개이고, 그중 85%(200,960개)가 첫 층에 있다.
+
+![MNIST 분류 모델 아키텍처](figures/arch_mnist.png)
+
+**XOR 모델** (`src/train_xor.py`): 입력 2개 → 은닉 8개(ReLU) → 출력 1개(Sigmoid). 파라미터는 33개다.
+
+![XOR 모델 아키텍처](figures/arch_xor.png)
+
+**실험에 쓴 모델** (`src/experiment_init.py`, `src/experiment_bonus.py`): 초기화·활성화 비교는 784 → 256 → 256 → 10, Dropout·L2 비교는 과적합이 잘 나도록 더 넓은 784 → 512 → 512 → 10, 깊은 신호 실험은 은닉층 256개짜리 10층이다.
+
+![실험에 쓴 모델 아키텍처](figures/arch_experiments.png)
 
 ## 설치 방법
 
@@ -89,21 +106,25 @@ uv sync
 
 | 순서 | 명령 | 하는 일 | 시간 | 결과 |
 |---|---|---|---|---|
-| 1 | `uv run python gradient_check.py` | 모든 연산·레이어의 기울기 검증. 실패하면 종료 코드 1 | 1초 | `logs/gradient_check.log` |
-| 2 | `uv run python train_xor.py` | He Init으로 XOR 학습 (100 epoch) | 1초 | `logs/train_xor_he.log` |
-| 3 | `uv run python train_xor.py --init zero` | Zero Init 실패 재현 | 1초 | `logs/train_xor_zero.log` |
-| 4 | `uv run python train_mnist.py` | MNIST 1 epoch 학습. 처음 실행하면 데이터(약 11.6MB)를 `data/mnist/`에 받는다 | 10초 | `logs/train_mnist.log` |
-| 5 | `uv run python experiment_init.py` | 초기화 비교 실험 4가지 | 1분 | `logs/experiment_init.log`, `figures/init_*.png` |
-| 6 | `uv run python experiment_bonus.py` | (보너스) Dropout·L2, 활성화 함수 비교 | 5분 | `logs/experiment_bonus.log`, `figures/bonus_*.png` |
+| 1 | `uv run python src/gradient_check.py` | 모든 연산·레이어의 기울기 검증. 실패하면 종료 코드 1 | 1초 | `logs/gradient_check.log` |
+| 2 | `uv run python src/train_xor.py` | He Init으로 XOR 학습 (100 epoch) | 1초 | `logs/train_xor_he.log` |
+| 3 | `uv run python src/train_xor.py --init zero` | Zero Init 실패 재현 | 1초 | `logs/train_xor_zero.log` |
+| 4 | `uv run python src/train_mnist.py` | MNIST 1 epoch 학습. 처음 실행하면 데이터(약 11.6MB)를 `data/mnist/`에 받는다 | 20초 | `logs/train_mnist.log` |
+| 5 | `uv run python src/experiment_init.py` | 초기화 비교 실험 4가지 | 1분 | `logs/experiment_init.log`, `figures/init_*.png` |
+| 6 | `uv run python src/experiment_bonus.py` | (보너스) Dropout·L2, 활성화 함수 비교 | 7~8분 | `logs/experiment_bonus.log`, `figures/bonus_*.png` |
+
+시간은 이 저장소의 로그를 만든 컴퓨터 기준이다(예: MNIST 1 epoch는 `logs/train_mnist.log`에 17.2초, 보너스의 정규화 실험 네 개만 합해 370초).
+
+스크립트는 실행할 때마다 `logs/`의 해당 파일을 새로 쓴다. `train_mnist.py`를 기본값(He, Adam)이 아닌 옵션으로 돌리면 `logs/train_mnist_zero_adam.log`처럼 옵션 이름이 붙은 파일에 따로 쓰고, `train_xor.py`는 `--init`마다 파일이 나뉜다. 시연한 뒤 커밋된 로그로 되돌리려면 `git checkout logs/`를 실행한다.
 
 **옵션 예시**
 
 ```bash
-uv run python train_xor.py --init random --optimizer sgd --lr 0.5 --seed 3
+uv run python src/train_xor.py --init random --optimizer sgd --lr 0.5 --seed 3
 ```
 
 ```bash
-uv run python train_mnist.py --epochs 3 --init xavier --optimizer sgd
+uv run python src/train_mnist.py --epochs 3 --init xavier --optimizer sgd
 ```
 
 `--help`로 모든 옵션을 볼 수 있다.
@@ -121,30 +142,32 @@ uv run python train_mnist.py --epochs 3 --init xavier --optimizer sgd
 
 ```
 codyssey_A6-1/
-├── core/                       # 1층: Tensor와 자동 미분 (NumPy만 사용)
-│   ├── tensor.py               #   Tensor(data, grad, _backward), 사칙연산·행렬 곱·활성화 연산의 순전파/역전파
-│   ├── autograd.py             #   backward(위상 정렬 + 연쇄 법칙), unbroadcast(브로드캐스팅 기울기 합치기), no_grad
-│   └── gradcheck.py            #   수치 미분, 상대 오차, check_gradients
-├── nn/                         # 2층: 신경망 부품 (core 위에서 동작)
-│   ├── module.py               #   Module(parameters, zero_grad, train/eval), Parameter
-│   ├── layers.py               #   Linear, ReLU, Sigmoid, Softmax, Tanh, LeakyReLU, ELU, Dropout, Sequential, mlp()
-│   ├── init.py                 #   zero, random(N(0,1)), xavier, he 초기화
-│   └── losses.py               #   MSE, BCE, BCE with logits, 교차 엔트로피
-├── optim/                      # 2층: 파라미터 갱신 (core만 사용)
-│   └── optimizers.py           #   SGD(+momentum), Adam, L2(weight decay)
-├── data_utils/                 # 데이터 준비 (NumPy + 표준 라이브러리)
-│   ├── mnist.py                #   MNIST 내려받기(urllib) + IDX(UBYTE) 직접 파싱(gzip, np.frombuffer)
-│   ├── loader.py               #   미니배치 DataLoader (섞기, 자르기)
-│   └── toy.py                  #   XOR, 반달(make_moons)
-├── gradient_check.py           # 3층: 검증 스크립트
-├── train_xor.py                # 3층: XOR 학습 검증
-├── train_mnist.py              # 3층: MNIST 학습 검증
-├── experiment_init.py          # 3층: 초기화 비교 실험
-├── experiment_bonus.py         # 3층: 보너스 실험 (정규화, 활성화)
-├── utils.py                    # 로그 저장 도우미
+├── src/                        # 코드는 모두 여기
+│   ├── core/                   # 1층: Tensor와 자동 미분 (NumPy만 사용)
+│   │   ├── tensor.py           #   Tensor(data, grad, _backward), 사칙연산·행렬 곱·활성화 연산의 순전파/역전파
+│   │   ├── autograd.py         #   backward(위상 정렬 + 연쇄 법칙), unbroadcast(브로드캐스팅 기울기 합치기), no_grad
+│   │   └── gradcheck.py        #   수치 미분, 상대 오차, check_gradients
+│   ├── nn/                     # 2층: 신경망 부품 (core 위에서 동작)
+│   │   ├── module.py           #   Module(parameters, zero_grad, train/eval), Parameter
+│   │   ├── layers.py           #   Linear, ReLU, Sigmoid, Softmax, Tanh, LeakyReLU, ELU, Dropout, Sequential, mlp()
+│   │   ├── init.py             #   zero, random(N(0,1)), xavier, he 초기화
+│   │   └── losses.py           #   MSE, BCE, BCE with logits, 교차 엔트로피
+│   ├── optim/                  # 2층: 파라미터 갱신 (core만 사용)
+│   │   └── optimizers.py       #   SGD(+momentum), Adam, L2(weight decay)
+│   ├── data_utils/             # 데이터 준비 (NumPy + 표준 라이브러리)
+│   │   ├── mnist.py            #   MNIST 내려받기(urllib) + IDX(UBYTE) 직접 파싱(gzip, np.frombuffer)
+│   │   ├── loader.py           #   미니배치 DataLoader (섞기, 자르기)
+│   │   └── toy.py              #   XOR, 반달(make_moons)
+│   ├── gradient_check.py       # 3층: 검증 스크립트
+│   ├── train_xor.py            # 3층: XOR 학습 검증
+│   ├── train_mnist.py          # 3층: MNIST 학습 검증
+│   ├── experiment_init.py      # 3층: 초기화 비교 실험
+│   ├── experiment_bonus.py     # 3층: 보너스 실험 (정규화, 활성화)
+│   ├── draw_architecture.py    # 모델 아키텍처 그림 (figures/arch_*.png)
+│   └── utils.py                # 로그 저장 도우미
 ├── verification_report.md      # 검증 리포트
 ├── experiment_report.md        # 실험 리포트
-├── figures/                    # 초기화·보너스 실험 그래프
+├── figures/                    # 모델 구조 그림, 초기화·보너스 실험 그래프
 ├── logs/                       # 각 스크립트의 실행 로그
 ├── data/                       # 내려받은 MNIST (git에서 제외)
 ├── docs/                       # 과제 명세, 데이터셋 조사
@@ -175,6 +198,8 @@ codyssey_A6-1/
 - **data_utils**는 Tensor와 상관없이 NumPy 배열만 만든다. 학습 스크립트가 배열을 `Tensor(...)`로 감싸 모델에 넣는다.
 
 ## 사용 예시
+
+아래 코드는 `src/` 폴더 안에서 실행한다(`cd src` 후 `uv run python`). 실행 스크립트들도 `src/`에 있어서 같은 방식으로 `core`, `nn`, `optim`을 불러온다.
 
 **1. Tensor 생성 → 연산 → backward**
 
@@ -238,11 +263,11 @@ print({k: f"{v[0]:.1e}" for k, v in result.items()})   # {'W': '9.7e-12', 'b': '
 
 ## 핵심 동작 설명
 
-평가 질문에서 묻는 내용을 코드 위치와 함께 정리했다. 더 자세한 공부 순서와 공식은 [STUDY.md](STUDY.md)에 있다.
+과제 목표에 나온 개념과 구현의 핵심을 코드 위치와 함께 정리했다. 더 자세한 공부 순서와 공식은 [STUDY.md](STUDY.md)에 있다.
 
 ### Tensor의 구조와 backward
 
-`core/tensor.py`의 Tensor는 다음을 들고 다닌다.
+`src/core/tensor.py`의 Tensor는 다음을 들고 다닌다.
 
 | 속성 | 뜻 | 예 (`z = x @ W + b`의 z) |
 |---|---|---|
@@ -255,7 +280,7 @@ print({k: f"{v[0]:.1e}" for k, v in result.items()})   # {'W': '9.7e-12', 'b': '
 - `a + b`를 계산하면 `__add__`가 결과 Tensor를 만들면서 `_prev = (a, b)`와 덧셈의 미분 규칙을 담은 `_backward`를 달아 둔다.
 - 그래서 if문이나 반복문으로 계산 순서가 바뀌어도 그때그때 맞는 그래프가 생긴다.
 
-**`backward()`가 하는 일** (`core/autograd.py`)
+**`backward()`가 하는 일** (`src/core/autograd.py`)
 1. 손실에서 시작해 연결된 모든 노드를 **위상 정렬**한다. 한 노드는 그 노드를 쓰는 노드보다 앞에 온다. 재귀 대신 스택을 써서 깊은 그래프에서도 재귀 한도에 걸리지 않는다.
 2. 손실의 기울기를 1(∂L/∂L)로 둔다.
 3. 출력에 가까운 노드부터 차례로 `_backward()`를 부른다. 각 노드는 자기 `grad`가 다 모인 뒤에 불리므로, 입력들에 넘기는 기울기가 완성된 값이다.
@@ -282,7 +307,7 @@ def sigmoid(self):
 
 `x @ W + b`에서 x @ W는 (N, 4), b는 (4,)이다. 순전파에서 b는 N개 행에 **복사되어** 더해진다. 복사된 N개가 모두 손실에 영향을 주었으므로, 역전파에서는 N개 행의 기울기를 **합쳐야** b의 기울기가 된다.
 
-`core/autograd.py`의 `unbroadcast(grad, shape)`가 이 일을 한다.
+`src/core/autograd.py`의 `unbroadcast(grad, shape)`가 이 일을 한다.
 
 | 경우 | 순전파 | 역전파에서 할 일 | 예 |
 |---|---|---|---|
@@ -318,7 +343,7 @@ opt.zero_grad()  →  loss = 손실(model(x), y)  →  loss.backward()  →  opt
 
 ### Adam = Momentum + RMSProp
 
-`optim/optimizers.py`의 `Adam.step()`이 하는 계산이다.
+`src/optim/optimizers.py`의 `Adam.step()`이 하는 계산이다.
 
 ```
 m  = β₁·m + (1 − β₁)·g          # Momentum 부분: 기울기의 이동 평균 → "평균적으로 어느 쪽인가"(방향)
@@ -356,25 +381,29 @@ He는 이 값이 1이 되도록 **Var(w) = 2/n_in**을 고른 것이다. 분자 
 
 He 같은 무작위 초기화는 뉴런마다 다른 값에서 시작해 이 대칭을 깬다.
 
-`uv run python train_xor.py --init zero`로 직접 확인할 수 있다. 실행하면 100 epoch 동안 loss가 0.6931에서 +3.2e-9만큼만 변하고, 첫 층 가중치가 끝까지 모두 0으로 남는다.
+`uv run python src/train_xor.py --init zero`로 직접 확인할 수 있다. 실행하면 100 epoch 동안 loss가 0.6931에서 +3.2e-9만큼만 변하고, 첫 층 가중치가 끝까지 모두 0으로 남는다.
 
-## 평가 항목별 위치
+## 요구 사항별 위치
 
-| 평가 항목 | 확인할 곳 |
+과제 명세의 최종 결과물, 자가 체크리스트, 과제 목표를 기준으로 정리했다.
+
+| 명세 요구 사항 | 확인할 곳 |
 |---|---|
-| `gradient_check.py` 실행 시 모든 레이어 오차가 1e-7 이내 | `uv run python gradient_check.py`, [`logs/gradient_check.log`](logs/gradient_check.log), [검증 리포트](verification_report.md) |
-| XOR 또는 MNIST가 에러 없이 수행되고 Loss 감소 (Loss < 0.1 또는 정확도 95%) | `uv run python train_xor.py` (loss 0.0298, 100%), `uv run python train_mnist.py` (96.64%) |
-| 초기화 방식(Zero, Random, He)에 따른 Loss 비교 그래프 | [`figures/init_xor_loss.png`](figures/init_xor_loss.png), [`figures/init_mnist_loss.png`](figures/init_mnist_loss.png), [실험 리포트](experiment_report.md) |
-| README에 설치·실행·재현(Seed) 방법 | [설치 방법](#설치-방법), [실행 방법](#실행-방법) |
-| `verification_report.md`, `experiment_report.md` 존재 | [verification_report.md](verification_report.md), [experiment_report.md](experiment_report.md) |
-| Zero Init 실패 재현 | `uv run python train_xor.py --init zero`, [실험 리포트 B](experiment_report.md#b-zero-init은-왜-실패하나-대칭성) |
-| Tensor 구조(data, grad, _backward)와 backward 동작 | [Tensor의 구조와 backward](#tensor의-구조와-backward), `core/tensor.py`, `core/autograd.py` |
-| 검증 코드를 학습 루프와 분리한 이유 | [수치 미분을 검증에만 쓰는 이유](#수치-미분을-검증에만-쓰는-이유) |
-| zero_grad가 필요한 이유와 시점 | [zero_grad가 왜 필요하고 언제 하나](#zero_grad가-왜-필요하고-언제-하나), `optim/optimizers.py` |
+| 프레임워크 소스 코드 (tensor, autograd, layer, optimizer 모듈) | [`src/core/`](src/core/), [`src/nn/`](src/nn/), [`src/optim/`](src/optim/), [모듈 구조](#모듈-구조) |
+| 검증 리포트: 수치 미분과 역전파 오차 검증 로그 | [verification_report.md](verification_report.md), [`logs/gradient_check.log`](logs/gradient_check.log) |
+| 실험 리포트: 초기화(Zero, Random, He)별 Loss 비교 그래프와 분석 | [experiment_report.md](experiment_report.md), [`figures/init_xor_loss.png`](figures/init_xor_loss.png), [`figures/init_mnist_loss.png`](figures/init_mnist_loss.png) |
+| README: 구조 설명, 설치·실행 방법, 모듈별 사용 예시 | [모듈 구조](#모듈-구조), [설치 방법](#설치-방법), [실행 방법](#실행-방법), [사용 예시](#사용-예시) |
+| 학습 검증 스크립트 (XOR, MNIST) | [`src/train_xor.py`](src/train_xor.py), [`src/train_mnist.py`](src/train_mnist.py) |
+| `gradient_check.py` 실행 시 모든 레이어 오차 1e-7 이하 | `uv run python src/gradient_check.py` (최대 7.7e-11) |
+| Zero Init 학습 실패 재현 | `uv run python src/train_xor.py --init zero`, [실험 리포트 B](experiment_report.md#b-zero-init은-왜-실패하나-대칭성) |
+| He Init으로 XOR 정상 동작 (Loss < 0.1 또는 정확도 95% 이상) | `uv run python src/train_xor.py` (loss 0.0298, 정확도 100%) |
+| 초기화 비교 그래프가 `figures/`에 있음 | [`figures/`](figures/) |
+| MNIST 1 Epoch 정확도 80% 이상 | `uv run python src/train_mnist.py` (96.64%) |
+| 계산 그래프의 동적 생성과 순전파/역전파 | [Tensor의 구조와 backward](#tensor의-구조와-backward), `src/core/tensor.py`, `src/core/autograd.py` |
+| 수치 미분으로 역전파를 검증하는 원리 | [수치 미분을 검증에만 쓰는 이유](#수치-미분을-검증에만-쓰는-이유), [verification_report.md](verification_report.md) |
+| 초기화가 기울기 소실·폭주에 미치는 영향 | [He가 ReLU에 맞는 이유](#he-initialization이-relu에-맞는-이유), [Zero Init의 대칭성 문제](#zero-init의-대칭성-문제), [실험 리포트 D](experiment_report.md#d-깊은-신경망-소실과-폭주) |
 | 연쇄 법칙의 코드 구현 | [연쇄 법칙이 코드에서 구현되는 방식](#연쇄-법칙이-코드에서-구현되는-방식) |
-| 대칭성 문제와 He 초기화 | [Zero Init의 대칭성 문제](#zero-init의-대칭성-문제), [He가 ReLU에 맞는 이유](#he-initialization이-relu에-맞는-이유) |
-| Adam의 Momentum + RMSProp 결합 | [Adam = Momentum + RMSProp](#adam--momentum--rmsprop), `optim/optimizers.py`의 `Adam.step` |
-| 브로드캐스팅된 차원의 축소 | [브로드캐스팅된 차원의 기울기 처리](#브로드캐스팅된-차원의-기울기-처리), `core/autograd.py`의 `unbroadcast` |
+| 브로드캐스팅이 기울기 계산에 미치는 영향 | [브로드캐스팅된 차원의 기울기 처리](#브로드캐스팅된-차원의-기울기-처리), `src/core/autograd.py`의 `unbroadcast` |
 
 ## 할 일
 
@@ -382,29 +411,29 @@ He 같은 무작위 초기화는 뉴런마다 다른 값에서 시작해 이 대
 
 ### 1. 텐서 및 자동 미분 엔진
 
-- [x] Tensor 클래스가 데이터(`data`), 기울기(`grad`), 생성 연산 정보(`_backward`)를 속성으로 가진다. → `core/tensor.py`
-- [x] `backward` 메서드가 연결된 노드들에 연쇄 법칙(Chain Rule)으로 기울기를 전파한다. → `core/autograd.py`
+- [x] Tensor 클래스가 데이터(`data`), 기울기(`grad`), 생성 연산 정보(`_backward`)를 속성으로 가진다. → `src/core/tensor.py`
+- [x] `backward` 메서드가 연결된 노드들에 연쇄 법칙(Chain Rule)으로 기울기를 전파한다. → `src/core/autograd.py`
 - [x] 기본 사칙연산(+, -, *, /)의 순전파와 역전파 로직을 구현한다. 브로드캐스팅도 지원한다.
 - [x] 행렬 곱(MatMul)의 순전파와 역전파 로직을 구현한다.
 
 ### 2. 무결성 검증 시스템 (Gradient Checking)
 
-- [x] 해석적 기울기와 수치 기울기의 차이를 계산하는 함수를 구현한다. → `core/gradcheck.py`의 `check_gradients`, `relative_error`
+- [x] 해석적 기울기와 수치 기울기의 차이를 계산하는 함수를 구현한다. → `src/core/gradcheck.py`의 `check_gradients`, `relative_error`
 - [x] 수치 미분 공식은 grad ≈ [f(x+ε) - f(x-ε)] / (2ε), ε = 1e-5를 사용한다.
 - [x] 두 기울기의 상대 오차가 1e-7 이하임을 증명하는 테스트 코드를 포함한다(모든 레이어 대상). → 43개 항목, 최대 7.7e-11
 - [x] 검증 스크립트(`gradient_check.py`) 실행 로그를 검증 리포트로 남긴다. → [verification_report.md](verification_report.md)
 
 ### 3. 레이어 및 초기화 전략
 
-- [x] Linear, ReLU, Sigmoid, Softmax 레이어를 모듈화하여 구현한다. → `nn/layers.py`
-- [x] Zero, Random(N(0, 1)), He(N(0, √(2/n_in))), Xavier(N(0, √(2/(n_in+n_out)))) 초기화를 옵션으로 제공한다. → `nn/init.py`, `Linear(..., init="he")`
+- [x] Linear, ReLU, Sigmoid, Softmax 레이어를 모듈화하여 구현한다. → `src/nn/layers.py`
+- [x] Zero, Random(N(0, 1)), He(N(0, √(2/n_in))), Xavier(N(0, √(2/(n_in+n_out)))) 초기화를 옵션으로 제공한다. → `src/nn/init.py`, `Linear(..., init="he")`
 
 ### 4. 학습 및 최적화
 
-- [x] SGD와 Adam 옵티마이저를 구현한다. → `optim/optimizers.py`
+- [x] SGD와 Adam 옵티마이저를 구현한다. → `src/optim/optimizers.py`
 - [x] XOR 문제를 해결한다: He Init, 100 epoch, loss 0.0298, 정확도 100%.
 - [x] MNIST 분류를 수행한다: 1 epoch 테스트 정확도 96.64%.
-- [x] MNIST 데이터 로더를 자동 로더 없이 직접 구현한다. → `data_utils/mnist.py`, `data_utils/loader.py`
+- [x] MNIST 데이터 로더를 자동 로더 없이 직접 구현한다. → `src/data_utils/mnist.py`, `src/data_utils/loader.py`
 - [x] Zero/Random/He 3종(+ Xavier)으로 초기화 비교 실험을 수행한다. → `experiment_init.py`
 - [x] Zero Init 실패를 재현한다: 50 epoch 뒤 loss 0.6932, 100 epoch 뒤 0.6931 (처음 0.6931).
 - [x] 초기화 방식에 따른 Loss 감소 속도를 그래프로 시각화하고 `figures/`에 저장한다.
@@ -419,7 +448,7 @@ He 같은 무작위 초기화는 뉴런마다 다른 값에서 시작해 이 대
 
 ### 보너스 1. Dropout 및 Regularization
 
-- [x] 학습 시와 테스트 시의 동작이 다른 Dropout 레이어(Inverted Dropout)를 구현한다. → `nn/layers.py`의 `Dropout`, `model.train()` / `model.eval()`
+- [x] 학습 시와 테스트 시의 동작이 다른 Dropout 레이어(Inverted Dropout)를 구현한다. → `src/nn/layers.py`의 `Dropout`, `model.train()` / `model.eval()`
 - [x] L2 Regularization(Weight Decay)을 옵티마이저에 추가한다. → `SGD(..., weight_decay=)`, `Adam(..., weight_decay=)`
 - [x] 과적합 억제 효과를 확인한다. → [실험 리포트 보너스 1](experiment_report.md#보너스-1-dropout과-l2-정규화)
 
@@ -431,7 +460,7 @@ MNIST 1,000장으로 큰 모델을 100 epoch 학습했다.
 
 ### 보너스 2. 다양한 활성화 함수 구현
 
-- [x] Tanh, LeakyReLU, ELU 활성화 함수와 역전파 로직을 구현한다. → `core/tensor.py`의 `tanh`, `leaky_relu`, `elu`, `nn/layers.py`의 레이어
+- [x] Tanh, LeakyReLU, ELU 활성화 함수와 역전파 로직을 구현한다. → `src/core/tensor.py`의 `tanh`, `leaky_relu`, `elu`, `src/nn/layers.py`의 레이어
 - [x] 모든 활성화의 역전파를 수치 미분으로 검증한다. → `gradient_check.py`
 
 ![활성화 함수 비교](figures/bonus_activations.png)
@@ -444,7 +473,7 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 
 | 데이터 | 쓰는 곳 | 출처 | 라이선스 | 받는 방법 |
 |---|---|---|---|---|
-| XOR (4개) | `train_xor.py`, 초기화 실험 | 직접 작성 (`data_utils/toy.py`) | - | 코드에 들어 있다 |
+| XOR (4개) | `train_xor.py`, 초기화 실험 | 직접 작성 (`src/data_utils/toy.py`) | - | 코드에 들어 있다 |
 | MNIST (학습 60,000 + 테스트 10,000, 28 × 28) | `train_mnist.py`, 초기화·보너스 실험 | Y. LeCun, C. Cortes, C. J. C. Burges, *The MNIST database of handwritten digits* | 원문 페이지에서 확인 불가 (불명확) | 첫 실행 때 `data/mnist/`에 자동으로 받는다 |
 
 **MNIST를 받는 방법과 확인**
@@ -460,7 +489,7 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
   - 테스트 라벨 4,542바이트
 - 라이선스가 불명확해서 데이터 파일은 저장소에 올리지 않는다(`data/`는 `.gitignore`로 제외).
 
-구현 전에 조사한 다른 후보(Fashion-MNIST, UCI digits, `load_digits()` 등)와 라이선스 정리는 [docs/dataset_survey.md](docs/dataset_survey.md)에 있다. 명세가 권장한 Scikit-learn의 `load_digits()`, `make_moons()`는 쓰지 않았다. 반달 데이터는 같은 공식을 NumPy로 직접 구현했다(`data_utils/toy.py`).
+구현 전에 조사한 다른 후보(Fashion-MNIST, UCI digits, `load_digits()` 등)와 라이선스 정리는 [docs/dataset_survey.md](docs/dataset_survey.md)에 있다. 명세가 권장한 Scikit-learn의 `load_digits()`, `make_moons()`는 쓰지 않았다. 반달 데이터는 같은 공식을 NumPy로 직접 구현했다(`src/data_utils/toy.py`).
 
 ## 명세에서 확인할 점
 
@@ -476,7 +505,7 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 | **Random Init의 크기**: "표준정규분포에서 샘플링"이라 표준편차 1 | 그대로 N(0, 1)을 썼다. 흔히 쓰는 0.01배 같은 축소는 하지 않았다. 그래서 MNIST에서 폭주가 드러난다 |
 | **XOR의 "100 Epoch"**: 데이터가 4개뿐이라 epoch의 정의가 모호하다 | 1 epoch = 4개 전체로 한 번 갱신(full batch)으로 했다. 100 epoch = 갱신 100번 |
 | **Zero Init "Loss 감소 없음"의 판정** | 처음 loss와 50·100 epoch 뒤 loss를 비교해 출력한다. 실제 변화는 +3.2e-9로, 사실상 그대로다 |
-| **평가표의 리포트 파일 이름**: 평가표는 `verification_report.md`, `experiment_report.md`의 존재를 확인하지만, 명세 본문에는 파일 이름이 없다 | 평가표의 이름으로 맨 위 폴더에 두었다 |
+| **리포트 파일 이름**: 명세는 검증 리포트와 실험 리포트를 요구하지만 파일 이름은 정하지 않았다 | `verification_report.md`, `experiment_report.md`로 이름 붙여 맨 위 폴더에 두었다 |
 
 ## 참고 자료
 
