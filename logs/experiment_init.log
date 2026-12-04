@@ -1,0 +1,39 @@
+초기화 비교 실험 (seed 고정: XOR은 seed 0~19, 나머지는 seed 0)
+
+=== A. XOR: 2 → 8 (ReLU) → 1, 100 epoch, seed 0~19 ===
+He의 첫 층 표준편차는 √(2/n_in) = √(2/2) = 1로 Random과 같다. 둘째 층(n_in = 8)만 0.5로 다르다.
+
+[ADAM lr=0.05]
+Initialization            Epoch 5  Epoch 50  Epoch 100  Loss<0.1     명세 통과     Loss<0.1 첫 epoch(중앙값)
+Zero Init                  0.6955    0.6932     0.6931      0/20      0/20                 nan
+Random Init (N(0, 1))      0.6301    0.0784     0.0182     19/20     20/20                  45
+Xavier Init                0.6481    0.0744     0.0127     20/20     20/20                  45
+He Init                    0.6341    0.0549     0.0146     20/20     20/20                  42
+
+[SGD lr=0.5]
+Initialization            Epoch 5  Epoch 50  Epoch 100  Loss<0.1     명세 통과     Loss<0.1 첫 epoch(중앙값)
+Zero Init                  0.6958    0.6931     0.6931      0/20      0/20                 nan
+Random Init (N(0, 1))      0.6005    0.1639     0.0557     19/20     20/20                  69
+Xavier Init                0.6644    0.3269     0.0936     12/20     20/20                  86
+He Init                    0.6467    0.2024     0.0605     17/20     20/20                  75
+→ figures/init_xor_loss.png
+
+=== B. Zero Init의 대칭성 (XOR, 은닉층 8개, SGD lr 0.5, 300 epoch) ===
+    relu + zero : loss 0.6931 → 0.6931, 첫 층 W의 |값| 최대 0.0000, 뉴런 사이 차이(표준편차) 0.00e+00
+ sigmoid + zero : loss 0.6931 → 0.6931, 첫 층 W의 |값| 최대 0.0024, 뉴런 사이 차이(표준편차) 0.00e+00
+ sigmoid + he   : loss 0.7193 → 0.4460, 첫 층 W의 |값| 최대 3.2364, 뉴런 사이 차이(표준편차) 1.51e+00
+→ figures/init_zero_symmetry.png
+
+=== C. MNIST: 784 → 256 → 256 → 10 (ReLU), SGD lr 0.05, batch 64, 1 epoch, seed 0 ===
+Initialization             첫 배치 loss     100번째     300번째       마지막       테스트 정확도
+Zero Init                       2.30     2.302     2.300     2.302         11.3%
+Random Init (N(0, 1))        1600.27     6.917     2.129     1.483         60.0%
+Xavier Init                     2.34     0.557     0.386     0.242         93.3%
+He Init                         2.39     0.488     0.369     0.221         93.9%
+→ figures/init_mnist_loss.png
+
+=== D. 깊은 신경망의 신호 크기: 784 → 256 × 10층 (ReLU) → 10, MNIST 512장, 학습 전 ===
+Random Init (N(0, 1))    활성값 표준편차  1층 5.17, 5층 1.14e+05, 10층 2.73e+10 | W 기울기 표준편차  1층 1.71e+08, 10층 1.28e+09
+Xavier Init              활성값 표준편차  1층 0.227, 5층 0.0763, 10층 0.0174 | W 기울기 표준편차  1층 7.05e-05, 10층 0.000101
+He Init                  활성값 표준편차  1층 0.261, 5층 0.351, 10층 0.454 | W 기울기 표준편차  1층 0.00204, 10층 0.00481
+→ figures/init_deep_signal.png

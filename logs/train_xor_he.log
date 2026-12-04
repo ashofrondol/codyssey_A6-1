@@ -1,0 +1,21 @@
+XOR 학습: init=he, optimizer=adam, epochs=100, seed=0
+epoch   1  loss 0.6728  acc  50.0%
+epoch  10  loss 0.5458  acc  75.0%
+epoch  20  loss 0.4276  acc  75.0%
+epoch  30  loss 0.3306  acc  75.0%
+epoch  40  loss 0.2406  acc 100.0%
+epoch  50  loss 0.1671  acc 100.0%
+epoch  60  loss 0.1128  acc 100.0%
+epoch  70  loss 0.0749  acc 100.0%
+epoch  80  loss 0.0524  acc 100.0%
+epoch  90  loss 0.0388  acc 100.0%
+epoch 100  loss 0.0298  acc 100.0%
+
+입력   정답  예측 확률
+[0 0]  0     0.0201
+[0 1]  1     0.9092
+[1 0]  1     0.9980
+[1 1]  0     0.0018
+
+최종 loss 0.0298, 정확도 100%, loss < 0.1 첫 도달 epoch 63
+명세 기준 (loss < 0.1 또는 정확도 95% 이상): 통과
