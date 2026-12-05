@@ -4,7 +4,9 @@
 
 - 상자 하나 = 한 층의 출력. 높이는 뉴런 수의 제곱근에 비례한다(784개가 10개보다 약 9배 높다).
 - 상자 사이의 부채꼴 선 = 완전연결(앞 층의 모든 뉴런이 다음 층의 모든 뉴런과 연결).
-- 화살표 위 글자 = 그 연결의 가중치 행렬 W 크기와 활성화 함수. 괄호 안은 파라미터 수(W + b).
+- 상자 아래 칸 글자 = 그 연결의 가중치 행렬 W 크기와 활성화 함수. 괄호 안은 파라미터 수(W + b).
+- 층 이름은 구조 그림의 관례를 따른다: Input, Flatten, FC(Fully Connected, 완전연결층)에 번호를 붙이고
+  마지막 층에 (Output)을 단다. FC는 PyTorch의 nn.Linear, Keras의 Dense와 같은 층이다.
 - 층 크기는 각 스크립트의 nn.mlp([...]) 호출과 같다(train_mnist.py, train_xor.py, experiment_*.py).
 """
 
@@ -103,7 +105,7 @@ def draw_mlp(ax, sizes, names, kinds, acts, scale, gap, title=None, dropout=None
         _, y2, h2, left = boxes[i + 1]
         if kinds[i] == "input":
             # 이미지 → 펼치기: 연결이 아니라 모양만 바꾼다(가중치 없음).
-            label_arrow(ax, right + 0.15, left - 0.08, 0, "flatten\n(가중치 없음)")
+            label_arrow(ax, right + 0.15, left - 0.08, 0, "28×28 → 784\n(가중치 없음)")
             continue
         fan(ax, (right, y1, h1), (left, y2, h2))
         n_in, n_out = sizes[i], sizes[i + 1]
@@ -121,8 +123,8 @@ def draw_mlp(ax, sizes, names, kinds, acts, scale, gap, title=None, dropout=None
 
 
 def legend(fig, y=0.02, image=False):
-    items = ([("입력 이미지", COLORS["input"])] if image else []) + [("펼친 입력", COLORS["flat"]), ("은닉층 출력", COLORS["hidden"]),
-             ("출력층", COLORS["out"])]
+    items = ([("Input", COLORS["input"]), ("Flatten", COLORS["flat"])] if image else [("Input", COLORS["flat"])]) + \
+        [("FC (hidden)", COLORS["hidden"]), ("FC (output)", COLORS["out"])]
     handles = [plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor="#444441") for _, c in items]
     fig.legend(handles, [t for t, _ in items], loc="lower center", ncol=len(items), fontsize=9, frameon=False,
                bbox_to_anchor=(0.5, y))
@@ -135,7 +137,7 @@ def main():
     # 1. MNIST 분류 모델 (train_mnist.py)
     fig, ax = plt.subplots(figsize=(12, 5.2))
     draw_mlp(ax, [784, 784, 256, 128, 10],
-             ["입력 이미지", "펼치기", "Linear 1", "Linear 2", "Linear 3"],
+             ["Input", "Flatten", "FC1", "FC2", "FC3 (Output)"],
              ["input", "flat", "hidden", "hidden", "out"],
              ["", "ReLU", "ReLU", "Softmax"], scale=0.16, gap=2.6,
              title="MNIST 분류 모델 (src/train_mnist.py): 784 → 256 → 128 → 10, He 초기화, Adam", image=digit)
@@ -146,7 +148,7 @@ def main():
 
     # 2. XOR 모델 (train_xor.py)
     fig, ax = plt.subplots(figsize=(7.5, 3.6))
-    draw_mlp(ax, [2, 8, 1], ["입력 (x₁, x₂)", "Linear 1", "Linear 2"], ["flat", "hidden", "out"],
+    draw_mlp(ax, [2, 8, 1], ["Input (x₁, x₂)", "FC1", "FC2 (Output)"], ["flat", "hidden", "out"],
              ["ReLU", "Sigmoid"], scale=0.55, gap=2.4,
              title="XOR 모델 (src/train_xor.py): 2 → 8 → 1, BCE 손실")
     legend(fig)
@@ -163,7 +165,7 @@ def main():
     ]
     fig, axes = plt.subplots(len(rows) + 1, 1, figsize=(11, 10.5), gridspec_kw={"height_ratios": [1, 1, 1.1]})
     for ax, (title, sizes, acts, p) in zip(axes, rows):
-        names = ["펼친 입력"] + [f"Linear {i + 1}" for i in range(len(sizes) - 1)]
+        names = ["Input"] + [f"FC{i + 1}" for i in range(len(sizes) - 2)] + [f"FC{len(sizes) - 1} (Output)"]
         kinds = ["flat"] + ["hidden"] * (len(sizes) - 2) + ["out"]
         draw_mlp(ax, sizes, names, kinds, acts, scale=0.12, gap=2.6, title=title, dropout=p)
     # 깊은 신호 실험: 은닉층 10개 (같은 모양이 반복되므로 상자만 그리고 연결은 생략)
@@ -176,12 +178,17 @@ def main():
         cuboid(ax, x, -h / 2, 0.22, h, COLORS[kind])
         ax.text(x + 0.11, -h / 2 - 0.15, f"{n}", ha="center", va="top", fontsize=8)
         if 0 < i < len(sizes) - 1:
-            ax.text(x + 0.11, h / 2 + 0.4, f"{i}", ha="center", va="bottom", fontsize=8, color="#5F5E5A")
+            ax.text(x + 0.11, h / 2 + 0.4, f"FC{i}", ha="center", va="bottom", fontsize=8, color="#5F5E5A")
+        elif i == 0:
+            ax.text(x + 0.11, -h / 2 - 0.6, "Input", ha="center", va="top", fontsize=8, color="#5F5E5A")
+        else:
+            ax.text(x + 0.11, h / 2 + 0.4, f"FC{i} (Output)", ha="center", va="bottom", fontsize=8,
+                    color="#5F5E5A")
         if i < len(sizes) - 1:
             ax.add_patch(FancyArrowPatch((x + 0.6, 0), (x + 1.05, 0), arrowstyle="-|>", mutation_scale=9,
                                          color="#2C2C2A", lw=0.9))
         x += 1.15
-    ax.set_title("깊은 신호 실험 (experiment_init.py 4): 784 → 256 × 10층 (ReLU) → 10, 층 번호는 위 숫자",
+    ax.set_title("깊은 신호 실험 (experiment_init.py 4): 784 → 256 × 10층 (ReLU) → 10",
                  fontsize=11, loc="left", pad=4)
     ax.set_aspect("equal")
     ax.axis("off")
