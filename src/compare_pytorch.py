@@ -114,6 +114,12 @@ def part_optimizers(log, X, y):
     t = torch_copy(m)
     d = run_steps(m, t, optim.Adam(m.parameters(), lr=1e-3), torch.optim.Adam(t.parameters(), lr=1e-3), X, y)
     log(f"Adam (lr 0.001, betas 0.9/0.999, eps 1e-8): {d:.1e}")
+    m = ours_model(np.random.default_rng(0))
+    t = torch_copy(m)
+    groups = [{"params": [p for p in t.parameters() if p.ndim >= 2], "weight_decay": 0.1},
+              {"params": [p for p in t.parameters() if p.ndim < 2], "weight_decay": 0.0}]
+    d = run_steps(m, t, optim.AdamW(m.parameters(), lr=1e-3, weight_decay=0.1), torch.optim.AdamW(groups, lr=1e-3), X, y)
+    log(f"AdamW (lr 0.001, weight_decay 0.1, 편향 제외): {d:.1e}")
 
     log("\n=== 3. weight decay를 어디에 거나 (Adam, L2 1e-2, 30걸음) ===")
     m = ours_model(np.random.default_rng(0))
