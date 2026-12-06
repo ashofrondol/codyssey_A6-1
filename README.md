@@ -18,6 +18,7 @@
 - [요구 사항별 위치](#요구-사항별-위치)
 - [할 일](#할-일)
 - [보너스 과제](#보너스-과제)
+- [관련 논문](#관련-논문)
 - [데이터셋](#데이터셋)
 - [명세에서 확인할 점](#명세에서-확인할-점)
 - [참고 자료](#참고-자료)
@@ -515,6 +516,8 @@ MNIST 1,000장으로 큰 모델을 100 epoch 학습했다.
 - **Dropout 0.5**: 테스트 정확도가 90.59%에서 **91.41%** 로 올랐고, 학습-테스트 차이가 9.4%p에서 8.6%p로 줄었다.
 - **L2(1e-3)**: Adam과 함께 쓰니 효과가 작았다(+0.3%p). 실험 리포트에서 이유(AdamW가 나온 배경)를 설명했다.
 
+Dropout과 L2가 처음 제안된 논문과 그 논문의 MNIST 결과는 [관련 논문](#관련-논문)에 정리했다.
+
 ### 보너스 2. 다양한 활성화 함수 구현
 
 - [x] Tanh, LeakyReLU, ELU 활성화 함수와 역전파 로직을 구현한다. → `src/core/tensor.py`의 `tanh`, `leaky_relu`, `elu`, `src/nn/layers.py`의 레이어
@@ -525,6 +528,100 @@ MNIST 1,000장으로 큰 모델을 100 epoch 학습했다.
 MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 - ReLU 93.94%, LeakyReLU 93.91%, ELU 92.48%, Tanh 92.10%
 - Sigmoid는 75.97%로 크게 뒤졌다. 미분이 최대 0.25라 층을 지날 때마다 기울기가 줄기 때문이다(기울기 소실).
+
+## 관련 논문
+
+### 합성곱 없이 MNIST를 가장 잘 푼 모델
+
+이 과제처럼 **합성곱(conv) 없이 완전연결층(FC)만 쌓은 모델**로 MNIST를 얼마나 잘 풀 수 있는지는 논문에서 두 가지 조건으로 나눠 비교한다.
+
+1. **학습 이미지를 변형해서 늘리는 것(데이터 증강)을 허용할 때**: 손글씨를 조금씩 돌리고, 늘리고, 휘게 만든 이미지를 계속 새로 만들어 학습한다.
+2. **"순서를 섞어도 같은(permutation-invariant)" 조건**: 픽셀 784개의 순서를 아무렇게나 섞어도 똑같이 학습할 수 있는 방법만 쓴다. 이미지라는 사실(옆 픽셀끼리 가깝다는 정보)을 전혀 쓰지 않는다는 뜻이고, 그래서 이미지를 돌리거나 휘게 하는 증강도 쓰지 않는다. 이 과제의 모델은 이 조건에 해당한다.
+
+| 조건 | 논문 | 모델 | 테스트 오류율 |
+|---|---|---|---|
+| 증강 허용 | Cireşan 외 2010, *Deep Big Simple Neural Nets Excel on Handwritten Digit Recognition* | FC 6층 2500-2000-1500-1000-500-10, 파라미터 1,211만 개 | **0.35%** (10,000장 중 35장) |
+| 순서 무관, 사전 학습 없음 | Srivastava 외 2014, *Dropout* (Table 2) | FC 2층 8192-8192 (ReLU) + Dropout + max-norm | 0.95% |
+| 순서 무관, 사전 학습 사용 | Srivastava 외 2014 (Table 2) | DBM 사전 학습 500-500-2000 + Dropout 미세 조정 | 0.79% |
+| 순서 무관, Ladder Network | Pezeshki 외 2016, *Deconstructing the Ladder Network Architecture* | FC 기반 Ladder Network (잡음을 넣고 되살리는 보조 목표를 함께 학습) | 0.57% |
+| (참고) 이 과제 | `src/train_mnist.py` | FC 784-256-128-10, Adam, **1 epoch** | 3.36% (정확도 96.64%) |
+
+**Cireşan 외 2010의 방법** (0.35%): 특별한 기법 없이 "크게, 깊게, 오래" 학습했다.
+- 층마다 뉴런을 수천 개씩 넣은 FC 6층(활성화는 tanh), 합성곱도 사전 학습도 쓰지 않았다.
+- 매 epoch마다 학습 이미지 60,000장 전체를 새로 변형했다. 회전(숫자 1과 7은 ±7.5°, 나머지는 ±15°), 크기 조절(±15~20%), 가로 기울이기, 탄성 변형(종이를 살짝 구기듯 휘게 하기)을 섞었다. 모델은 같은 그림을 두 번 보지 않으니 외우기 어렵다.
+- 일반 경사하강법(모멘텀 없음)으로 학습률을 10⁻³에서 10⁻⁶까지 줄여 가며, GPU(GTX 280)로 114시간 학습했다.
+- 같은 논문의 더 작은 모델(1000-500-10, 파라미터 134만 개)도 0.49%였다. 층과 뉴런을 늘릴수록 0.49 → 0.46 → 0.41 → 0.35%로 내려갔다.
+
+**순서 무관 조건의 기록** (0.95% → 0.57%): 이미지 정보를 못 쓰니 **과적합을 어떻게 막느냐**가 핵심이 된다. Srivastava 외 2014의 Table 2를 보면, 기법을 하나씩 더할 때마다 오류율이 내려간다.
+
+| 단계 | 오류율 |
+|---|---|
+| 일반 신경망 (Simard 외 2003, 800개 2층) | 1.60% |
+| + Dropout (logistic, 1024개 3층) | 1.35% |
+| 활성화를 ReLU로 | 1.25% |
+| + max-norm 제약 (뉴런마다 들어오는 가중치 길이를 c 이하로 제한) | 1.06% |
+| 모델을 키움 (8192개 2층, 파라미터 6,500만 개 이상) | 0.95% |
+
+논문은 "6,500만 개짜리 모델을 60,000장으로 학습하면 보통의 규제와 조기 종료로는 과적합을 막기 매우 어렵지만, Dropout을 쓰면 조기 종료 없이도 된다"고 설명한다.
+
+**이 과제와의 차이**: 우리 모델(오류율 3.36%)은 파라미터 23만 개로 1 epoch(약 17초)만 학습했다. Cireşan 외 2010의 모델은 파라미터가 약 51배(1,211만 개)이고 GPU로 114시간 학습했다. Srivastava 외 2014의 8192개 2층 모델은 약 280배(6,500만 개 이상)이고, Hinton 외 2012는 3,000 epoch를 학습했다. 이 과제의 프레임워크로 오류율을 더 낮추려면 위 표의 순서대로 하면 된다: 학습을 오래 하기 → Dropout 추가 → 모델 키우기 → (순서 무관 조건을 버린다면) 이미지 변형으로 데이터 늘리기.
+
+### Dropout
+
+**처음 제안한 논문**: G. E. Hinton 외 2012, *Improving neural networks by preventing co-adaptation of feature detectors*. 정리된 논문: N. Srivastava 외 2014, *Dropout: A Simple Way to Prevent Neural Networks from Overfitting* (JMLR).
+
+**아이디어**: 학습할 때 매번 은닉 뉴런의 절반쯤을 무작위로 꺼 버린다. 뉴런 100개짜리 층이라면 이번 걸음에는 50개만, 다음 걸음에는 다른 50개만 일한다.
+- 그러면 어떤 뉴런도 "옆 뉴런이 이 실수를 고쳐 주겠지"라고 기댈 수 없다. 논문은 이것을 **공동 적응(co-adaptation)을 막는다**고 표현한다. 여러 뉴런이 짜고 학습 데이터만 외우는 일이 줄어든다.
+- 꺼지는 조합마다 조금씩 다른 신경망이 되므로, 뉴런 n개면 2ⁿ개의 "얇은 신경망"을 동시에 학습하고, 테스트 때는 그 평균을 쓰는 것과 비슷하다(앙상블 효과).
+
+**논문의 MNIST 결과**:
+- Hinton 외 2012: 그때까지 일반 신경망의 최고 기록 160개 오답 → 은닉층 Dropout 50%로 약 130개 → 입력 픽셀도 20% 끄면 약 110개 (테스트 10,000장 중).
+- Srivastava 외 2014: 위 표처럼 1.60% → 1.35%(Dropout) → 0.95%(Dropout + ReLU + max-norm + 큰 모델).
+
+**논문과 이 과제 코드의 차이** (`src/nn/layers.py`의 `Dropout`):
+
+| | 논문 (Srivastava 외 2014) | 이 과제 |
+|---|---|---|
+| p의 뜻 | **남길** 확률 (은닉층 p = 0.5, 입력층 p = 0.8) | **끌** 확률 (`Dropout(0.5)` = 절반을 끔). PyTorch `nn.Dropout(p)`도 끌 확률 |
+| 테스트 때 크기 맞추기 | 학습은 그대로, 테스트 때 가중치에 p를 곱한다 | **Inverted Dropout**: 학습 때 남은 뉴런을 1/(1 − p)배 키우고, 테스트 때는 아무것도 안 한다 |
+| 함께 쓴 기법 | max-norm 제약, 큰 학습률, 높은 모멘텀 | Adam, (선택) L2 |
+
+두 방식은 기댓값이 같다. 예: p(끌 확률) = 0.5에서 출력 4인 뉴런은 학습 때 절반 확률로 0, 절반 확률로 4 × 2 = 8이 되어 평균 4이고, 테스트 때는 그대로 4다. Inverted 방식은 테스트 코드를 건드리지 않아도 되어 지금은 대부분의 프레임워크가 이 방식을 쓴다.
+
+**이 과제 결과와 연결**: 보너스 실험에서 Dropout 0.5는 테스트 정확도를 90.59% → 91.41%로 올리고, 학습-테스트 차이를 9.4%p → 8.6%p로 줄였다([실험 리포트](experiment_report.md#보너스-1-dropout과-l2-정규화)). 학습 데이터가 1,000장뿐이라 논문만큼 큰 효과는 아니었지만 방향은 같다.
+
+### L2 규제 (Weight Decay)
+
+**대표 논문**: A. Krogh, J. A. Hertz 1992, *A Simple Weight Decay Can Improve Generalization* (NIPS 4). Adam과의 관계: I. Loshchilov, F. Hutter 2019, *Decoupled Weight Decay Regularization* (ICLR, AdamW).
+
+**아이디어**: 손실에 "가중치 제곱의 합"을 벌점으로 더한다.
+
+  손실 = 원래 손실 + (λ/2) × (w₁² + w₂² + …)
+
+미분하면 기울기에 λw가 더해진다. 그래서 매 걸음 가중치가 원래 갈 방향으로 가면서, 동시에 자기 크기의 λ배만큼 0 쪽으로 끌려간다. 예: λ = 0.001, w = 2이면 매 걸음 기울기에 0.002가 더해져 조금씩 줄어든다. 꼭 필요한 가중치는 원래 손실의 기울기가 다시 키우므로 살아남고, 필요 없는 가중치만 0 근처로 줄어든다.
+
+**Krogh & Hertz가 보인 두 가지 효과** (선형 신경망에서 분석하고, 은닉층이 있는 신경망과 NetTalk 데이터로 확인):
+1. **필요 없는 가중치를 없앤다**: 문제를 푸는 데 쓰이지 않는 방향의 가중치가 0으로 줄어 모델이 단순해진다.
+2. **정답에 섞인 잡음의 영향을 줄인다**: λ를 알맞게 고르면 잡음까지 외우는 것을 막아 처음 보는 데이터에서 더 잘 맞힌다.
+
+**다른 규제와의 비교** (Srivastava 외 2014, Table 9, 같은 784-1024-1024-2048-10 ReLU 모델, MNIST):
+
+| 규제 | 오류율 |
+|---|---|
+| L2 | 1.62% |
+| L2 + 학습 끝 무렵 L1 | 1.60% |
+| L2 + KL-sparsity | 1.55% |
+| Max-norm | 1.35% |
+| Dropout + L2 | 1.25% |
+| Dropout + Max-norm | 1.05% |
+
+L2만으로는 효과가 가장 작았고, Dropout과 함께 쓸 때 더 좋아졌다.
+
+**Adam에서는 L2가 약해지는 이유** (Loshchilov & Hutter 2019): SGD에서는 "손실에 L2를 더하기"와 "매 걸음 가중치를 일정 비율 줄이기(weight decay)"가 같은 일이다. 그런데 Adam은 기울기를 √v̂(그 파라미터의 평소 기울기 크기)로 나눈다. L2 항 λw도 기울기에 섞여 같이 나눠지므로, 기울기가 컸던 파라미터일수록 벌점이 작아진다. AdamW는 λw를 Adam의 나눗셈 밖에서 따로 빼서 모든 가중치를 같은 비율로 줄인다. 논문은 CIFAR-10과 ImageNet32x32에서 AdamW가 Adam + L2보다 테스트 오류를 약 15% 줄였다고 보고했다.
+
+**이 과제 결과와 연결**:
+- 보너스 실험에서 Adam + L2(1e-3)은 90.59% → 90.90%로 효과가 작았다. 위 이유와 같은 현상이다.
+- 이 과제는 L2를 **가중치 행렬에만** 걸고 편향에는 걸지 않는다(`src/optim/optimizers.py`의 `_grad`, 2차원 이상만). 편향은 모델의 복잡도(입력에 얼마나 민감한가)에 거의 영향을 주지 않기 때문에 흔히 이렇게 한다. PyTorch는 기본으로 편향에도 걸어서 결과가 달라진다([실제 프레임워크와 비교](#실제-프레임워크pytorch와-비교)).
 
 ## 데이터셋
 
@@ -570,7 +667,11 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 - K. He, X. Zhang, S. Ren, J. Sun, [Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification](https://arxiv.org/abs/1502.01852), ICCV 2015 — He 초기화
 - X. Glorot, Y. Bengio, [Understanding the difficulty of training deep feedforward neural networks](https://proceedings.mlr.press/v9/glorot10a.html), AISTATS 2010 — Xavier 초기화
 - D. P. Kingma, J. Ba, [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980), arXiv 2014, ICLR 2015
-- N. Srivastava 외, [Dropout: A Simple Way to Prevent Neural Networks from Overfitting](https://jmlr.org/papers/v15/srivastava14a.html), JMLR 2014
+- N. Srivastava 외, [Dropout: A Simple Way to Prevent Neural Networks from Overfitting](https://jmlr.org/papers/v15/srivastava14a.html), JMLR 15, 2014 — Dropout 정리, MNIST 비교(Table 2), 규제 비교(Table 9)
+- D. C. Cireşan, U. Meier, L. M. Gambardella, J. Schmidhuber, [Deep Big Simple Neural Nets Excel on Handwritten Digit Recognition](https://arxiv.org/abs/1003.0358), Neural Computation 22(12), 2010 — 합성곱 없는 MLP로 MNIST 0.35%
+- M. Pezeshki, L. Fan, P. Brakel, A. Courville, Y. Bengio, [Deconstructing the Ladder Network Architecture](https://arxiv.org/abs/1511.06430), ICML 2016 — 순서 무관 MNIST 0.57%
+- G. E. Hinton, N. Srivastava, A. Krizhevsky, I. Sutskever, R. R. Salakhutdinov, [Improving neural networks by preventing co-adaptation of feature detectors](https://arxiv.org/abs/1207.0580), arXiv 2012 — Dropout 처음 제안
+- A. Krogh, J. A. Hertz, [A Simple Weight Decay Can Improve Generalization](https://papers.nips.cc/paper/1991/hash/8eefcfdf5990e441f0fb6f3fad709e21-Abstract.html), NIPS 4, 1992 — L2 규제(weight decay)
 - I. Loshchilov, F. Hutter, [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101), ICLR 2019 — AdamW
 - D.-A. Clevert, T. Unterthiner, S. Hochreiter, [Fast and Accurate Deep Network Learning by Exponential Linear Units (ELUs)](https://arxiv.org/abs/1511.07289), ICLR 2016
 - [CS231n: Gradient checks](https://cs231n.github.io/neural-networks-3/#gradcheck) — 상대 오차와 꺾인 점(kink) 처리
