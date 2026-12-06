@@ -279,6 +279,64 @@ Maximum difference: 7.7e-11 &lt; 1e-07 ✓</span></pre>
   </ul></div>
 </section>
 
+<!-- XOR 문제란 -->
+<section class="slide" data-title="XOR 문제란">
+  <div class="kicker"><span class="tag">항목 1</span>학습 확인 · 시험 문제</div>
+  <h2>XOR: 직선 하나로는 못 나누는 가장 작은 문제</h2>
+  <div class="cols" style="grid-template-columns: 0.78fr 1fr 1.25fr; gap:26px">
+    <div>
+      <h3>"둘 중 하나만 1이면 1"</h3>
+      <table class="small">
+        <tr><th>x₁</th><th>x₂</th><th class="num">정답</th></tr>
+        <tr><td>0</td><td>0</td><td class="num"><b style="color:var(--blue)">0</b></td></tr>
+        <tr><td>0</td><td>1</td><td class="num"><b style="color:var(--orange)">1</b></td></tr>
+        <tr><td>1</td><td>0</td><td class="num"><b style="color:var(--orange)">1</b></td></tr>
+        <tr><td>1</td><td>1</td><td class="num"><b style="color:var(--blue)">0</b></td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:10px">데이터는 이 4개가 전부입니다 (<code>src/data_utils/toy.py</code>)</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 280 285" width="100%" style="max-height:300px" role="img" aria-label="XOR의 네 점. 정답 1인 두 점은 대각선으로 마주 보고 있어 직선 하나로 나눌 수 없다">
+        <line x1="45" y1="250" x2="265" y2="250" stroke="#b9b7ae" stroke-width="1.5"/>
+        <line x1="45" y1="250" x2="45" y2="25" stroke="#b9b7ae" stroke-width="1.5"/>
+        <text x="265" y="272" font-size="14" fill="#6b6a64" text-anchor="end">x₁</text>
+        <text x="24" y="34" font-size="14" fill="#6b6a64">x₂</text>
+        <text x="75" y="270" font-size="13" fill="#6b6a64" text-anchor="middle">0</text>
+        <text x="225" y="270" font-size="13" fill="#6b6a64" text-anchor="middle">1</text>
+        <text x="32" y="220" font-size="13" fill="#6b6a64" text-anchor="middle">0</text>
+        <text x="32" y="70" font-size="13" fill="#6b6a64" text-anchor="middle">1</text>
+        <line x1="50" y1="115" x2="180" y2="245" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 5"/>
+        <circle cx="75" cy="215" r="13" fill="#fff" stroke="#2f6fbd" stroke-width="4"/>
+        <circle cx="225" cy="65" r="13" fill="#fff" stroke="#2f6fbd" stroke-width="4"/>
+        <circle cx="75" cy="65" r="13" fill="#b0650f"/>
+        <circle cx="225" cy="215" r="13" fill="#b0650f"/>
+        <text x="244" y="52" font-size="20" font-weight="700" fill="#c0392b">✗</text>
+      </svg>
+      <p class="xs" style="margin-top:4px"><span style="color:var(--orange)">●</span> 정답 1 &nbsp; <span style="color:var(--blue)">○</span> 정답 0<br>같은 정답끼리 <b>대각선으로 마주 봐서</b>, 어떤 직선을 그어도 한 점은 틀립니다 (점선: (0, 0)만 떼어 내면 (1, 1)이 틀림)</p>
+    </div>
+    <div>
+      <h3>은닉층 + ReLU가 공간을 "접는다"</h3>
+      <p class="xs" style="margin-bottom:8px">손으로 푼 예: h₁ = ReLU(x₁ + x₂), h₂ = ReLU(x₁ + x₂ − 1), <b>y = h₁ − 2h₂</b></p>
+      <table class="xs">
+        <tr><th>x₁, x₂</th><th class="num">h₁</th><th class="num">h₂</th><th class="num">y</th></tr>
+        <tr><td>0, 0</td><td class="num">0</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+        <tr><td>0, 1</td><td class="num">1</td><td class="num">0</td><td class="num"><b>1</b></td></tr>
+        <tr><td>1, 0</td><td class="num">1</td><td class="num">0</td><td class="num"><b>1</b></td></tr>
+        <tr><td>1, 1</td><td class="num">2</td><td class="num">1</td><td class="num"><b>0</b></td></tr>
+      </table>
+      <p class="xs" style="margin-top:10px">h₂가 "둘 다 1"일 때만 켜져서 (1, 1)을 빼 줍니다. <b>서로 다른 은닉 뉴런 2개</b>와 꺾이는 활성화가 있어야 풀립니다.</p>
+      <div class="box blue" style="margin-top:10px; padding:12px 16px"><p class="xs" style="margin:0">우리 모델 2 → 8 (ReLU) → 1 (Sigmoid), 파라미터 33개는 이런 h를 <b>학습으로 찾아야</b> 합니다. 그래서 XOR은 ① 역전파가 은닉층까지 제대로 가는지 ② 뉴런들이 서로 달라지는지(대칭성)를 보는 최소 시험입니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>XOR은 두 입력 중 하나만 1일 때 1인 논리 연산입니다. 정답 1인 (0, 1)과 (1, 0)이 대각선으로 마주 보고 있어서 직선 하나로는 나눌 수 없습니다.</li>
+    <li>은닉층이 없는 모델(로지스틱 회귀, 퍼셉트론)은 직선 하나로만 나누므로 4개 중 최대 3개만 맞힙니다. 1969년 Minsky와 Papert가 퍼셉트론의 한계로 지적한 예가 바로 이 문제입니다.</li>
+    <li>은닉 뉴런 2개면 풀 수 있습니다. 손으로 푼 예에서 h₂는 "둘 다 1"일 때만 켜지는 뉴런이고, h₁에서 2h₂를 빼면 (1, 1)만 0이 됩니다.</li>
+    <li>은닉층 공간 (h₁, h₂)에서는 정답 1인 두 점이 (1, 0) 한 곳으로 모이고, (0, 0)과 (2, 1)은 정답 0입니다. 이 공간에서는 직선 하나로 나눌 수 있습니다. 은닉층이 공간을 접어서 직선으로 나눌 수 있게 바꾼 것입니다.</li>
+    <li>Zero Init 실패와 연결됩니다. 은닉 뉴런 8개가 모두 같으면 뉴런 1개와 같아서 h₁, h₂처럼 서로 다른 역할을 나눌 수 없습니다. 그래서 Zero Init은 XOR을 절대 못 풉니다.</li>
+  </ul></div>
+</section>
+
 <!-- 7. XOR · MNIST 학습 -->
 <section class="slide" data-title="XOR · MNIST 학습">
   <div class="kicker"><span class="tag">항목 1</span>학습 확인</div>
