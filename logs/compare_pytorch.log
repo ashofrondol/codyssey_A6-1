@@ -11,13 +11,14 @@ logits 최대 차이: 1.0e-15
 === 2. 옵티마이저: 같은 배치 열로 30걸음 뒤 파라미터 최대 차이 (float64) ===
 SGD (lr 0.05, momentum 0.9): 2.5e-16
 Adam (lr 0.001, betas 0.9/0.999, eps 1e-8): 5.7e-15
+AdamW (lr 0.001, weight_decay 0.1, 편향 제외): 5.6e-15
 
 === 3. weight decay를 어디에 거나 (Adam, L2 1e-2, 30걸음) ===
 PyTorch 기본(편향에도 L2): 차이 6.0e-03
 PyTorch param group으로 편향 제외: 차이 5.8e-15
 
 === 4. 속도: MNIST 1 epoch (60,000장, 배치 64, 938걸음, float32, Adam), CPU ===
-우리 프레임워크 (NumPy)        :    4.5초
-PyTorch (스레드 1개)          :    3.5초  → 우리가 1.3배 느림
-PyTorch (스레드 8개, 기본값)   :    3.7초  → 우리가 1.2배 느림
+우리 프레임워크 (NumPy)        :    3.1초
+PyTorch (스레드 1개)          :    2.1초  → 우리가 1.5배 느림
+PyTorch (스레드 8개, 기본값)   :    1.4초  → 우리가 2.3배 느림
 (PyTorch 2.2.2, NumPy 1.26.4. 시간은 컴퓨터 부하에 따라 달라진다)
