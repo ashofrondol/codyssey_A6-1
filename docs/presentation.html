@@ -190,7 +190,7 @@ body.overview #notes, body.overview #help { display: none; }
   <div class="cols c21">
     <div style="display:flex; flex-direction:column; gap:12px">
       <div class="box"><h3>3층 · 스크립트</h3><p class="small"><code>gradient_check.py</code> · <code>train_xor.py</code> · <code>train_mnist.py</code> · <code>experiment_*.py</code></p></div>
-      <div class="cols c3" style="gap:12px; flex:0">
+      <div class="cols c3" style="gap:12px; flex:none">
         <div class="box orange"><h3>nn</h3><p class="xs">Linear, ReLU, Sigmoid, Softmax, Tanh, LeakyReLU, ELU, Dropout · 초기화 · 손실</p></div>
         <div class="box orange"><h3>optim</h3><p class="xs">SGD(momentum), Adam, AdamW · L2·L1·Max-norm</p></div>
         <div class="box orange"><h3>data_utils</h3><p class="xs">MNIST IDX 직접 파싱 · DataLoader · XOR</p></div>
@@ -422,12 +422,12 @@ def _bw(out):
 <section class="slide" data-title="검증 분리">
   <div class="kicker"><span class="tag">항목 2</span>기울기 검증 코드 분리</div>
   <h2>검증은 "공식이 맞나", 학습은 "값을 찾는 것"</h2>
-  <div class="cols c3" style="flex:0">
+  <div class="cols c3" style="flex:none">
     <div class="box blue"><h3>1. 속도</h3><p class="small">수치 미분은 파라미터마다 손실을 2번 계산. MNIST 235,146개면 한 걸음에 <b>470,292번</b>. 역전파는 순전파 1 + 역전파 1</p></div>
     <div class="box orange"><h3>2. 목적</h3><p class="small">미분 공식은 데이터와 무관. 6×5 행렬 같은 <b>작은 입력으로 한 번</b> 확인하면 충분</p></div>
     <div class="box green"><h3>3. 원인 가르기</h3><p class="small">학습이 이상하면 이것부터 실행 → <b>엔진 문제</b>인지 <b>설정 문제</b>(학습률, 초기화)인지 바로 구분</p></div>
   </div>
-  <div class="cols c2" style="margin-top:20px; flex:0">
+  <div class="cols c2" style="margin-top:20px; flex:none">
     <div><h3>어떻게 분리했나</h3><ul class="small">
       <li>도구는 <code>src/core/gradcheck.py</code>: <code>numerical_gradient</code>, <code>relative_error</code>, <code>check_gradients</code></li>
       <li>학습 스크립트는 이것을 import하지 않음</li>
@@ -546,7 +546,7 @@ other.grad += self.data.T @ out.grad</pre>
   <div class="kicker"><span class="tag">항목 3</span>Zero Init의 대칭성</div>
   <h2>같은 값 → 같은 기울기 → 영원히 복사본</h2>
   <div class="imgwrap" style="max-height:250px"><figure style="width:100%"><img src="../figures/init_zero_symmetry.png" alt="Zero Init에서 은닉 뉴런 8개의 가중치가 모두 같고, He에서는 서로 다름"></figure></div>
-  <div class="cols c2" style="margin-top:14px; flex:0">
+  <div class="cols c2" style="margin-top:14px; flex:none">
     <div class="box red"><h3>Zero Init</h3><ul class="small">
       <li>8개 뉴런이 같은 값을 내고 같은 기울기를 받음 → 뉴런 1개와 같음 → XOR 불가</li>
       <li>Sigmoid + Zero: W는 0.0024까지 움직이지만 뉴런 간 차이 <b>정확히 0</b></li>
@@ -662,7 +662,7 @@ def unbroadcast(grad, shape):
   <div class="kicker"><span class="tag">항목 4</span>수식을 측정으로 확인</div>
   <h2>10층 ReLU 신경망: He만 신호가 일정</h2>
   <div class="imgwrap" style="max-height:340px"><figure style="width:100%"><img src="../figures/init_deep_signal.png" alt="10층 신경망의 층별 활성값과 기울기 표준편차"></figure></div>
-  <div class="cols c3" style="margin-top:14px; flex:0">
+  <div class="cols c3" style="margin-top:14px; flex:none">
     <div class="box"><h3>Random</h3><p class="small">활성값 1층 5.17 → 10층 <b>2.73e10</b><br>MNIST 첫 loss <b>1600</b>, 1 epoch 60.0%</p></div>
     <div class="box"><h3>Xavier</h3><p class="small">0.227 → <b>0.0174</b> (소실)<br>MNIST 1 epoch 93.3%</p></div>
     <div class="box green"><h3>He</h3><p class="small">0.261 → <b>0.454</b> (거의 일정)<br>MNIST 1 epoch <b>93.9%</b> (최고)</p></div>
