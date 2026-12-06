@@ -215,7 +215,7 @@ body.overview #notes, body.overview #help { display: none; }
 <section class="slide" data-title="모델 아키텍처">
   <div class="kicker">설계</div>
   <h2>MNIST 모델: 784 → 256 → 128 → 10</h2>
-  <div class="imgwrap"><figure style="width:100%"><img src="../figures/arch_mnist.png" alt="MNIST 분류 모델 구조: 784에서 256, 128, 10으로"></figure></div>
+  <div class="imgwrap" style="flex:none; height:430px"><figure style="width:100%; height:430px"><img style="height:430px" src="../figures/arch_mnist.png" alt="MNIST 분류 모델 구조: 784에서 256, 128, 10으로"></figure></div>
   <p class="small" style="margin-top:10px">He 초기화 · Adam lr 0.001 · batch 64 · 파라미터 <b>235,146개</b> · XOR 모델은 2 → 8 → 1 (<code>figures/arch_xor.png</code>)</p>
   <div class="speaker"><ul>
     <li>28×28 이미지를 784개로 펴서 넣고, 은닉층 두 개(ReLU)를 지나 10개 숫자의 확률(Softmax)을 냅니다.</li>
@@ -318,7 +318,7 @@ iter 800/938  평균 loss 0.1427
 <section class="slide" data-title="초기화 비교">
   <div class="kicker"><span class="tag">항목 1</span>초기화 비교 그래프</div>
   <h2>Zero만 0.69에서 수평, 나머지는 0.1 아래로</h2>
-  <div class="imgwrap" style="max-height:330px"><figure style="width:100%"><img src="../figures/init_xor_loss.png" alt="XOR에서 초기화 4종의 Loss 곡선, seed 20개 중앙값"></figure></div>
+  <div class="imgwrap" style="flex:none; height:290px"><figure style="width:100%; height:290px"><img style="height:290px" src="../figures/init_xor_loss.png" alt="XOR에서 초기화 4종의 Loss 곡선, seed 20개 중앙값"></figure></div>
   <table class="xs" style="margin-top:10px">
     <tr><th>XOR, Adam lr 0.05, seed 20개</th><th class="num">Epoch 5</th><th class="num">Epoch 50</th><th class="num">Epoch 100</th><th class="num">Loss &lt; 0.1</th></tr>
     <tr class="em"><td>Zero Init</td><td class="num">0.6955</td><td class="num">0.6932</td><td class="num">0.6931</td><td class="num">0 / 20</td></tr>
@@ -545,7 +545,7 @@ other.grad += self.data.T @ out.grad</pre>
 <section class="slide" data-title="대칭성 문제">
   <div class="kicker"><span class="tag">항목 3</span>Zero Init의 대칭성</div>
   <h2>같은 값 → 같은 기울기 → 영원히 복사본</h2>
-  <div class="imgwrap" style="max-height:250px"><figure style="width:100%"><img src="../figures/init_zero_symmetry.png" alt="Zero Init에서 은닉 뉴런 8개의 가중치가 모두 같고, He에서는 서로 다름"></figure></div>
+  <div class="imgwrap" style="flex:none; height:230px"><figure style="width:100%; height:230px"><img style="height:230px" src="../figures/init_zero_symmetry.png" alt="Zero Init에서 은닉 뉴런 8개의 가중치가 모두 같고, He에서는 서로 다름"></figure></div>
   <div class="cols c2" style="margin-top:14px; flex:none">
     <div class="box red"><h3>Zero Init</h3><ul class="small">
       <li>8개 뉴런이 같은 값을 내고 같은 기울기를 받음 → 뉴런 1개와 같음 → XOR 불가</li>
@@ -661,7 +661,7 @@ def unbroadcast(grad, shape):
 <section class="slide" data-title="10층 신호 측정">
   <div class="kicker"><span class="tag">항목 4</span>수식을 측정으로 확인</div>
   <h2>10층 ReLU 신경망: He만 신호가 일정</h2>
-  <div class="imgwrap" style="max-height:340px"><figure style="width:100%"><img src="../figures/init_deep_signal.png" alt="10층 신경망의 층별 활성값과 기울기 표준편차"></figure></div>
+  <div class="imgwrap" style="flex:none; height:320px"><figure style="width:100%; height:320px"><img style="height:320px" src="../figures/init_deep_signal.png" alt="10층 신경망의 층별 활성값과 기울기 표준편차"></figure></div>
   <div class="cols c3" style="margin-top:14px; flex:none">
     <div class="box"><h3>Random</h3><p class="small">활성값 1층 5.17 → 10층 <b>2.73e10</b><br>MNIST 첫 loss <b>1600</b>, 1 epoch 60.0%</p></div>
     <div class="box"><h3>Xavier</h3><p class="small">0.227 → <b>0.0174</b> (소실)<br>MNIST 1 epoch 93.3%</p></div>
@@ -680,7 +680,7 @@ def unbroadcast(grad, shape):
   <h2>옵션 하나 바꾸면 학습이 멈춘다</h2>
 <pre style="margin-bottom:16px">uv run python src/train_xor.py              <span class="c"># 1) He Init: 성공</span>
 uv run python src/train_xor.py --init zero  <span class="c"># 2) Zero Init: 실패</span></pre>
-  <div class="cols c2">
+  <div class="cols c2" style="align-items:start">
     <table class="small">
       <tr><th></th><th class="num">He Init</th><th class="num">Zero Init</th></tr>
       <tr><td>epoch 1 loss</td><td class="num">0.6728</td><td class="num">0.6935</td></tr>
@@ -725,7 +725,7 @@ Zero Init: epoch 0 loss 0.6931
       <p class="xs muted" style="margin-top:8px">MNIST 1,000장, 784 → 512 → 512 → 10, Adam, 100 epoch. 차이 = 학습 − 테스트</p>
     </div>
     <div>
-      <div class="imgwrap" style="max-height:250px"><figure style="width:100%"><img src="../figures/reg_curves.png" alt="규제별 테스트 정확도 곡선"></figure></div>
+      <div class="imgwrap" style="flex:none; height:230px"><figure style="width:100%; height:230px"><img style="height:230px" src="../figures/reg_curves.png" alt="규제별 테스트 정확도 곡선"></figure></div>
       <ul class="xs" style="margin-top:10px">
         <li><b>Inverted Dropout</b>: 학습 때 확률 p로 끄고 남은 뉴런 1/(1 − p)배, <code>eval()</code>에선 그대로</li>
         <li><b>L2</b>: 기울기에 λW, 편향은 제외. Adam과 쓰면 √v̂로 나뉘어 약해짐 → <b>AdamW</b>가 나온 이유</li>
@@ -758,7 +758,7 @@ Zero Init: epoch 0 loss 0.6931
       <div class="box" style="margin-top:12px"><h3>기울기 검증</h3><p class="xs">Tanh 1.6e-11 · LeakyReLU(0.1) 2.0e-11<br>ELU(1.0) 2.6e-11 · Dropout(0.3) 2.3e-11</p></div>
     </div>
     <div style="display:flex; flex-direction:column; min-height:0">
-      <div class="imgwrap"><figure style="width:100%"><img src="../figures/bonus_activations.png" alt="활성화 함수별 MNIST loss 곡선"></figure></div>
+      <div class="imgwrap" style="flex:none; height:330px"><figure style="width:100%; height:330px"><img style="height:330px" src="../figures/bonus_activations.png" alt="활성화 함수별 MNIST loss 곡선"></figure></div>
       <p class="small" style="margin-top:8px">Sigmoid는 미분 최대 <b>0.25</b> → 층마다 기울기가 ¼ 이하로 줄어(기울기 소실) 가장 느림</p>
     </div>
   </div>
