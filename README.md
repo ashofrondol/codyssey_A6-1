@@ -72,7 +72,7 @@ PyTorch 같은 프레임워크 없이 **NumPy만으로 작은 딥러닝 프레�
 
 ## 모델 아키텍처
 
-AlexNet 논문(Krizhevsky et al., 2012)의 구조 그림처럼, 층마다 출력을 상자로 그렸다. 상자 높이는 뉴런 수의 제곱근에 비례하고, 상자 사이의 선 묶음은 완전연결(앞 층의 모든 뉴런이 다음 층의 모든 뉴런과 연결)을 뜻한다. 아래 칸의 W는 가중치 행렬 크기, 괄호는 그 층의 파라미터 수(W + b)다. 층 이름은 구조 그림의 관례대로 Input, Flatten, FC(Fully Connected, 완전연결층)에 번호를 붙이고 마지막 층에 (Output)을 달았다. FC는 이 프레임워크의 `nn.Linear`, PyTorch의 `nn.Linear`, Keras의 `Dense`와 같은 층이다. 그림은 `uv run python src/draw_architecture.py`로 다시 만든다.
+AlexNet 논문(Krizhevsky et al., 2012)의 구조 그림처럼, 층마다 출력을 상자로 그렸다. 상자 높이는 뉴런 수의 제곱근에 비례하고, 상자 사이의 선 묶음은 완전연결(앞 층의 모든 뉴런이 다음 층의 모든 뉴런과 연결)을 뜻한다. 아래 칸의 W는 가중치 행렬 크기, 괄호는 그 층의 파라미터 수(W + b)다. 층 이름은 Input, Flatten, 은닉층은 FC(Fully Connected, 완전연결층)에 번호를 붙여 FC1, FC2로, 출력층은 역할대로 Output으로 썼다. FC는 이 프레임워크의 `nn.Linear`, PyTorch의 `nn.Linear`, Keras의 `Dense`와 같은 층이고, 출력층도 계산은 FC와 같다(가중합 + 편향 뒤에 Softmax 또는 Sigmoid). 그림은 `uv run python src/draw_architecture.py`로 다시 만든다.
 
 **MNIST 분류 모델** (`src/train_mnist.py`): 28 × 28 이미지를 784칸 한 줄로 편 뒤 256 → 128 → 10으로 줄인다. 마지막 10개는 Softmax를 거쳐 숫자 0~9일 확률이 되고, 교차 엔트로피로 손실을 잰다. 파라미터는 235,146개이고, 그중 85%(200,960개)가 첫 층에 있다.
 

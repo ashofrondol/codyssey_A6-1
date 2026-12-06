@@ -6,7 +6,8 @@
 - 상자 사이의 부채꼴 선 = 완전연결(앞 층의 모든 뉴런이 다음 층의 모든 뉴런과 연결).
 - 상자 아래 칸 글자 = 그 연결의 가중치 행렬 W 크기와 활성화 함수. 괄호 안은 파라미터 수(W + b).
 - 층 이름은 구조 그림의 관례를 따른다: Input, Flatten, FC(Fully Connected, 완전연결층)에 번호를 붙이고
-  마지막 층에 (Output)을 단다. FC는 PyTorch의 nn.Linear, Keras의 Dense와 같은 층이다.
+  출력층은 역할대로 Output이라고 쓴다. FC는 PyTorch의 nn.Linear, Keras의 Dense와 같은 층이고,
+  출력층도 계산은 FC와 같다(가중합 + 편향, 뒤에 Softmax/Sigmoid).
 - 층 크기는 각 스크립트의 nn.mlp([...]) 호출과 같다(train_mnist.py, train_xor.py, experiment_*.py).
 """
 
@@ -124,7 +125,7 @@ def draw_mlp(ax, sizes, names, kinds, acts, scale, gap, title=None, dropout=None
 
 def legend(fig, y=0.02, image=False):
     items = ([("Input", COLORS["input"]), ("Flatten", COLORS["flat"])] if image else [("Input", COLORS["flat"])]) + \
-        [("FC (hidden)", COLORS["hidden"]), ("FC (output)", COLORS["out"])]
+        [("FC (hidden)", COLORS["hidden"]), ("Output", COLORS["out"])]
     handles = [plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor="#444441") for _, c in items]
     fig.legend(handles, [t for t, _ in items], loc="lower center", ncol=len(items), fontsize=9, frameon=False,
                bbox_to_anchor=(0.5, y))
@@ -137,7 +138,7 @@ def main():
     # 1. MNIST 분류 모델 (train_mnist.py)
     fig, ax = plt.subplots(figsize=(12, 5.2))
     draw_mlp(ax, [784, 784, 256, 128, 10],
-             ["Input", "Flatten", "FC1", "FC2", "FC3 (Output)"],
+             ["Input", "Flatten", "FC1", "FC2", "Output"],
              ["input", "flat", "hidden", "hidden", "out"],
              ["", "ReLU", "ReLU", "Softmax"], scale=0.16, gap=2.6,
              title="MNIST 분류 모델 (src/train_mnist.py): 784 → 256 → 128 → 10, He 초기화, Adam", image=digit)
@@ -148,7 +149,7 @@ def main():
 
     # 2. XOR 모델 (train_xor.py)
     fig, ax = plt.subplots(figsize=(7.5, 3.6))
-    draw_mlp(ax, [2, 8, 1], ["Input (x₁, x₂)", "FC1", "FC2 (Output)"], ["flat", "hidden", "out"],
+    draw_mlp(ax, [2, 8, 1], ["Input (x₁, x₂)", "FC1", "Output"], ["flat", "hidden", "out"],
              ["ReLU", "Sigmoid"], scale=0.55, gap=2.4,
              title="XOR 모델 (src/train_xor.py): 2 → 8 → 1, BCE 손실")
     legend(fig)
@@ -165,7 +166,7 @@ def main():
     ]
     fig, axes = plt.subplots(len(rows) + 1, 1, figsize=(11, 10.5), gridspec_kw={"height_ratios": [1, 1, 1.1]})
     for ax, (title, sizes, acts, p) in zip(axes, rows):
-        names = ["Input"] + [f"FC{i + 1}" for i in range(len(sizes) - 2)] + [f"FC{len(sizes) - 1} (Output)"]
+        names = ["Input"] + [f"FC{i + 1}" for i in range(len(sizes) - 2)] + ["Output"]
         kinds = ["flat"] + ["hidden"] * (len(sizes) - 2) + ["out"]
         draw_mlp(ax, sizes, names, kinds, acts, scale=0.12, gap=2.6, title=title, dropout=p)
     # 깊은 신호 실험: 은닉층 10개 (같은 모양이 반복되므로 상자만 그리고 연결은 생략)
@@ -182,7 +183,7 @@ def main():
         elif i == 0:
             ax.text(x + 0.11, -h / 2 - 0.6, "Input", ha="center", va="top", fontsize=8, color="#5F5E5A")
         else:
-            ax.text(x + 0.11, h / 2 + 0.4, f"FC{i} (Output)", ha="center", va="bottom", fontsize=8,
+            ax.text(x + 0.11, h / 2 + 0.4, "Output", ha="center", va="bottom", fontsize=8,
                     color="#5F5E5A")
         if i < len(sizes) - 1:
             ax.add_patch(FancyArrowPatch((x + 0.6, 0), (x + 1.05, 0), arrowstyle="-|>", mutation_scale=9,
