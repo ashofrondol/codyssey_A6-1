@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A6-1 평가 발표</title>
+<title>A6-1 미니 딥러닝 프레임워크 발표</title>
 <style>
 :root {
   --bg: #f4f3ef;
@@ -156,7 +156,7 @@ body.overview #notes, body.overview #help { display: none; }
   <p class="muted small" style="margin-top:44px">github.com/ashofrondol/codyssey_A6-1 · 키보드 ← → 이동 · N 발표자 노트 · O 전체 보기</p>
   <div class="speaker"><ul>
     <li>PyTorch 없이 NumPy만으로 작은 딥러닝 프레임워크를 만든 과제입니다. 핵심은 자동 미분(AutoGrad) 엔진입니다.</li>
-    <li>명세의 흐름 「구현 → 검증 → 실험」대로 만들었고, 평가 항목 순서(결과물 → 구조 → 원리 → 시연)대로 설명하겠습니다.</li>
+    <li>명세의 흐름 「구현 → 검증 → 실험」대로 만들었고, 결과물 → 구조 → 원리 → 심화와 시연 순서로 설명하겠습니다.</li>
   </ul></div>
 </section>
 
@@ -225,12 +225,12 @@ body.overview #notes, body.overview #help { display: none; }
   </ul></div>
 </section>
 
-<!-- 5. 항목 1 체크리스트 -->
-<section class="slide" data-title="항목 1 체크리스트">
-  <div class="kicker"><span class="tag">항목 1</span>결과물</div>
-  <h2>평가 항목 1: 모두 충족</h2>
+<!-- 5. 요구 사항 체크리스트 -->
+<section class="slide" data-title="요구 사항 체크리스트">
+  <div class="kicker"><span class="tag">1부 결과물</span>결과물</div>
+  <h2>명세 요구 사항: 모두 충족</h2>
   <table class="small">
-    <tr><th>평가 질문</th><th>결과</th><th>근거</th></tr>
+    <tr><th>요구 사항</th><th>결과</th><th>근거</th></tr>
     <tr><td>모든 레이어 기울기 오차 ≤ 1e-7</td><td><span class="pill g">통과</span> 43/43, 최대 7.7e-11</td><td><code>logs/gradient_check.log</code></td></tr>
     <tr><td>XOR 또는 MNIST loss 감소 (loss &lt; 0.1 또는 95%)</td><td><span class="pill g">통과</span> XOR 0.0298 · MNIST 96.64%</td><td><code>logs/train_xor_he.log</code>, <code>train_mnist.log</code></td></tr>
     <tr><td>Zero·Random·He Loss 비교 그래프</td><td><span class="pill g">포함</span> Xavier까지 4종, 그래프 4장</td><td><code>experiment_report.md</code></td></tr>
@@ -245,7 +245,7 @@ body.overview #notes, body.overview #help { display: none; }
 
 <!-- 6. Gradient Check -->
 <section class="slide" data-title="Gradient Check">
-  <div class="kicker"><span class="tag">항목 1</span>기울기 검증</div>
+  <div class="kicker"><span class="tag">1부 결과물</span>기울기 검증</div>
   <h2>43개 모두 통과, 최대 오차 7.7e-11</h2>
   <div class="cols c12">
     <div>
@@ -281,7 +281,7 @@ Maximum difference: 7.7e-11 &lt; 1e-07 ✓</span></pre>
 
 <!-- XOR 문제란 -->
 <section class="slide" data-title="XOR 문제란">
-  <div class="kicker"><span class="tag">항목 1</span>학습 확인 · 시험 문제</div>
+  <div class="kicker"><span class="tag">1부 결과물</span>학습 확인 · 시험 문제</div>
   <h2>XOR: 직선 하나로는 못 나누는 가장 작은 문제</h2>
   <div class="cols" style="grid-template-columns: 0.78fr 1fr 1.25fr; gap:26px">
     <div>
@@ -339,7 +339,7 @@ Maximum difference: 7.7e-11 &lt; 1e-07 ✓</span></pre>
 
 <!-- 7. XOR · MNIST 학습 -->
 <section class="slide" data-title="XOR · MNIST 학습">
-  <div class="kicker"><span class="tag">항목 1</span>학습 확인</div>
+  <div class="kicker"><span class="tag">1부 결과물</span>학습 확인</div>
   <h2>XOR 100% · MNIST 96.64%</h2>
   <div class="cols c2">
     <div>
@@ -376,7 +376,7 @@ iter 800/938  평균 loss 0.1427
 
 <!-- 8. 초기화 비교 그래프 -->
 <section class="slide" data-title="초기화 비교">
-  <div class="kicker"><span class="tag">항목 1</span>초기화 비교 그래프</div>
+  <div class="kicker"><span class="tag">1부 결과물</span>초기화 비교 그래프</div>
   <h2>Zero만 0.69에서 수평, 나머지는 0.1 아래로</h2>
   <div class="imgwrap" style="flex:none; height:290px"><figure style="width:100%; height:290px"><img style="height:290px" src="../figures/init_xor_loss.png" alt="XOR에서 초기화 4종의 Loss 곡선, seed 20개 중앙값"></figure></div>
   <table class="xs" style="margin-top:10px">
@@ -395,7 +395,7 @@ iter 800/938  평균 loss 0.1427
 
 <!-- 9. README · 재현 -->
 <section class="slide" data-title="README · 재현">
-  <div class="kicker"><span class="tag">항목 1</span>설치 · 실행 · 재현</div>
+  <div class="kicker"><span class="tag">1부 결과물</span>설치 · 실행 · 재현</div>
   <h2>명령 몇 줄로 같은 숫자가 나온다</h2>
   <div class="cols c2">
 <pre><span class="c"># 설치</span>
@@ -425,7 +425,7 @@ uv run python src/experiment_bonus.py
 
 <!-- 10. Tensor 구조 -->
 <section class="slide" data-title="Tensor 구조">
-  <div class="kicker"><span class="tag">항목 2</span>Tensor 클래스</div>
+  <div class="kicker"><span class="tag">2부 구조</span>Tensor 클래스</div>
   <h2>Tensor = 값 + 기울기 + "나를 만든 방법"</h2>
   <div class="cols c2">
     <div>
@@ -456,7 +456,7 @@ def _bw(out):
 
 <!-- 11. backward 동작 -->
 <section class="slide" data-title="backward 동작">
-  <div class="kicker"><span class="tag">항목 2</span>backward 메서드</div>
+  <div class="kicker"><span class="tag">2부 구조</span>backward 메서드</div>
   <h2>위상 정렬 → grad = 1 → 거꾸로 _backward</h2>
   <div class="flow" style="margin-bottom:22px">
     <div class="step"><div class="n">1</div><p class="small">손실에서 연결된 모든 노드를 <b>위상 정렬</b> (재귀 대신 스택 → 깊어도 안전)</p></div>
@@ -480,7 +480,7 @@ def _bw(out):
 
 <!-- 12. 검증 분리 -->
 <section class="slide" data-title="검증 분리">
-  <div class="kicker"><span class="tag">항목 2</span>기울기 검증 코드 분리</div>
+  <div class="kicker"><span class="tag">2부 구조</span>기울기 검증 코드 분리</div>
   <h2>검증은 "공식이 맞나", 학습은 "값을 찾는 것"</h2>
   <div class="cols c3" style="flex:none">
     <div class="box blue"><h3>1. 속도</h3><p class="small">수치 미분은 파라미터마다 손실을 2번 계산. MNIST 235,146개면 한 걸음에 <b>470,292번</b>. 역전파는 순전파 1 + 역전파 1</p></div>
@@ -506,7 +506,7 @@ def _bw(out):
 
 <!-- 13. zero_grad -->
 <section class="slide" data-title="zero_grad">
-  <div class="kicker"><span class="tag">항목 2</span>기울기 초기화</div>
+  <div class="kicker"><span class="tag">2부 구조</span>기울기 초기화</div>
   <h2>역전파는 덮어쓰지 않고 <span class="hl">더한다</span>(+=)</h2>
   <div class="cols c2">
     <div>
@@ -538,7 +538,7 @@ opt.step()          <span class="c"># 4. 파라미터 갱신</span></pre>
 
 <!-- 14. 연쇄 법칙 -->
 <section class="slide" data-title="연쇄 법칙">
-  <div class="kicker"><span class="tag">항목 3</span>Chain Rule</div>
+  <div class="kicker"><span class="tag">3부 원리</span>Chain Rule</div>
   <h2>위에서 받은 기울기 × 내 국소 미분</h2>
   <div class="cols c2">
     <div>
@@ -571,7 +571,7 @@ other.grad += self.data.T @ out.grad</pre>
 
 <!-- 15. 수치 미분 -->
 <section class="slide" data-title="수치 미분">
-  <div class="kicker"><span class="tag">항목 3</span>수치 미분은 검증에만</div>
+  <div class="kicker"><span class="tag">3부 원리</span>수치 미분은 검증에만</div>
   <h2>수치 미분은 정답지, 역전파는 엔진</h2>
   <div class="cols c2">
     <div>
@@ -603,7 +603,7 @@ other.grad += self.data.T @ out.grad</pre>
 
 <!-- 16. 대칭성 -->
 <section class="slide" data-title="대칭성 문제">
-  <div class="kicker"><span class="tag">항목 3</span>Zero Init의 대칭성</div>
+  <div class="kicker"><span class="tag">3부 원리</span>Zero Init의 대칭성</div>
   <h2>같은 값 → 같은 기울기 → 영원히 복사본</h2>
   <div class="imgwrap" style="flex:none; height:230px"><figure style="width:100%; height:230px"><img style="height:230px" src="../figures/init_zero_symmetry.png" alt="Zero Init에서 은닉 뉴런 8개의 가중치가 모두 같고, He에서는 서로 다름"></figure></div>
   <div class="cols c2" style="margin-top:14px; flex:none">
@@ -626,7 +626,7 @@ other.grad += self.data.T @ out.grad</pre>
 
 <!-- 17. Adam -->
 <section class="slide" data-title="Adam">
-  <div class="kicker"><span class="tag">항목 4</span>Adam = Momentum + RMSProp</div>
+  <div class="kicker"><span class="tag">4부 심화와 시연</span>Adam = Momentum + RMSProp</div>
   <h2>방향(<span class="hat">m</span>)을 평소 크기(√<span class="hat">v</span>)로 나눈다</h2>
   <div class="cols c2">
 <pre><span class="c"># src/optim/optimizers.py  Adam.step()</span>
@@ -659,7 +659,7 @@ v_hat = v / (1 - self.b2**self.t)  <span class="c">#  보정</span>
 
 <!-- 18. unbroadcast -->
 <section class="slide" data-title="브로드캐스팅 역전파">
-  <div class="kicker"><span class="tag">항목 4</span>브로드캐스팅된 차원</div>
+  <div class="kicker"><span class="tag">4부 심화와 시연</span>브로드캐스팅된 차원</div>
   <h2>복사된 방향으로 <span class="hl">더해서</span> 원래 모양으로</h2>
   <div class="cols c2">
     <div>
@@ -694,7 +694,7 @@ def unbroadcast(grad, shape):
 
 <!-- 19. He 수학 -->
 <section class="slide" data-title="He 초기화 수학">
-  <div class="kicker"><span class="tag">항목 4</span>He Init이 ReLU에 맞는 이유</div>
+  <div class="kicker"><span class="tag">4부 심화와 시연</span>He Init이 ReLU에 맞는 이유</div>
   <h2>ReLU가 지운 절반을 2배로 보충: Var(w) = 2 / n<sub>in</sub></h2>
   <div class="flow" style="margin-bottom:20px">
     <div class="step"><div class="pill">1단계</div><p class="small" style="margin-top:6px">ReLU는 신호 에너지를 <b>절반</b>으로<br>z = [−2, −1, 1, 2]: 제곱 평균 2.5<br>ReLU 후 [0, 0, 1, 2]: <b>1.25</b><br>E[a²] = ½ Var(z)</p></div>
@@ -719,7 +719,7 @@ def unbroadcast(grad, shape):
 
 <!-- 20. 10층 측정 -->
 <section class="slide" data-title="10층 신호 측정">
-  <div class="kicker"><span class="tag">항목 4</span>수식을 측정으로 확인</div>
+  <div class="kicker"><span class="tag">4부 심화와 시연</span>수식을 측정으로 확인</div>
   <h2>10층 ReLU 신경망: He만 신호가 일정</h2>
   <div class="imgwrap" style="flex:none; height:320px"><figure style="width:100%; height:320px"><img style="height:320px" src="../figures/init_deep_signal.png" alt="10층 신경망의 층별 활성값과 기울기 표준편차"></figure></div>
   <div class="cols c3" style="margin-top:14px; flex:none">
@@ -736,7 +736,7 @@ def unbroadcast(grad, shape):
 
 <!-- 21. Zero Init 시연 -->
 <section class="slide" data-title="Zero Init 시연">
-  <div class="kicker"><span class="tag">항목 4</span>시연</div>
+  <div class="kicker"><span class="tag">4부 심화와 시연</span>시연</div>
   <h2>옵션 하나 바꾸면 학습이 멈춘다</h2>
 <pre style="margin-bottom:16px">uv run python src/train_xor.py              <span class="c"># 1) He Init: 성공</span>
 uv run python src/train_xor.py --init zero  <span class="c"># 2) Zero Init: 실패</span></pre>
