@@ -68,6 +68,8 @@ x가 두 경로(곱셈과 덧셈)로 z에 영향을 주므로, 두 경로의 기
 cd src && uv run python -c "from core import Tensor; x=Tensor(2.); y=Tensor(3.); z=x*y+x; z.backward(); print(x.grad, y.grad)"
 ```
 
+**어디서 온 방법인가**: 이 방식(역방향 자동 미분 + 동적 그래프)이 수치 미분 → 기호 미분 → 역전파(1986) → Theano·TensorFlow(정적 그래프) → Chainer·PyTorch(동적 그래프)로 이어지는 흐름의 어디에 있는지는 [README의 계보 절](README.md#자동-미분과-딥러닝-프레임워크-계보-이-과제의-방법은-어디쯤인가)에 그림과 함께 정리했다.
+
 ---
 
 ## 2단계: 연산마다의 국소 미분
@@ -223,6 +225,8 @@ opt.step()           ④ grad로 파라미터 고치기 (no_grad 안에서)
 **Zero Init의 대칭성**: 모든 뉴런이 같은 값에서 시작하면 같은 입력을 받아 같은 출력을 내고, 같은 기울기를 받아 똑같이 바뀐다. 뉴런 8개가 끝까지 복사본이라 뉴런 1개와 같다. 무작위 초기화가 "대칭 깨기"를 한다. 편향은 0이어도 된다(가중치가 이미 다르므로).
 
 **공부 포인트**: `uv run python src/train_xor.py --init zero`와 `--init he`를 돌려 첫 층 가중치를 비교한다. `figures/init_zero_symmetry.png`의 가운데 그림(모든 칸이 같은 색)이 대칭성이다.
+
+**어디서 온 방법인가**: Rumelhart 외 1986(대칭 깨기) → LeCun 외 1998(표준편차 1/√n_in) → Glorot & Bengio 2010(Xavier) → He 외 2015(He)로 이어진 흐름과 원 논문 문장은 [README의 초기화 계보 절](README.md#초기화-기법-계보-이-과제의-방법은-어디쯤인가)과 [관련 논문](README.md#가중치-초기화)에 있다.
 
 ---
 
