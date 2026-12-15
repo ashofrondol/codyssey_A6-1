@@ -13,16 +13,16 @@
 - [실행 방법](#실행-방법)
 - [모듈 구조](#모듈-구조)
 - [사용 예시](#사용-예시)
-- [핵심 동작 설명](#핵심-동작-설명)
+- [핵심 동작 설명](#핵심-동작-설명) (각 절 끝에 원 논문 발췌)
+  - [자동 미분과 딥러닝 프레임워크 계보](#자동-미분과-딥러닝-프레임워크-계보-이-과제의-방법은-어디쯤인가)
+  - [초기화 기법 계보](#초기화-기법-계보-이-과제의-방법은-어디쯤인가)
 - [실제 프레임워크(PyTorch)와 비교](#실제-프레임워크pytorch와-비교)
 - [요구 사항별 위치](#요구-사항별-위치)
 - [할 일](#할-일)
-- [보너스 과제](#보너스-과제)
-- [관련 논문](#관련-논문)
-  - [자동 미분과 딥러닝 프레임워크 계보](#자동-미분과-딥러닝-프레임워크-계보-이-과제의-방법은-어디쯤인가)
-  - [초기화 기법 계보](#초기화-기법-계보-이-과제의-방법은-어디쯤인가)
+- [보너스 과제](#보너스-과제) (Dropout·L2·활성화 함수의 원 논문 발췌 포함)
 - [데이터셋](#데이터셋)
 - [명세에서 확인할 점](#명세에서-확인할-점)
+- [관련 논문](#관련-논문) (원 논문 목록과 발췌 위치, 원문을 확인하지 못한 문헌)
 - [참고 자료](#참고-자료)
 
 ## 프로젝트 개요
@@ -76,7 +76,7 @@ PyTorch 같은 프레임워크 없이 **NumPy만으로 작은 딥러닝 프레�
 
 AlexNet 논문(Krizhevsky et al., 2012)의 구조 그림처럼, 층마다 출력을 상자로 그렸다. 상자 높이는 뉴런 수의 제곱근에 비례하고, 상자 사이의 선 묶음은 완전연결(앞 층의 모든 뉴런이 다음 층의 모든 뉴런과 연결)을 뜻한다. 아래 칸의 W는 가중치 행렬 크기, 괄호는 그 층의 파라미터 수(W + b)다. 층 이름은 Input, Flatten, 은닉층은 FC(Fully Connected, 완전연결층)에 번호를 붙여 FC1, FC2로, 출력층은 역할대로 Output으로 썼다. FC는 이 프레임워크의 `nn.Linear`, PyTorch의 `nn.Linear`, Keras의 `Dense`와 같은 층이고, 출력층도 계산은 FC와 같다(가중합 + 편향 뒤에 Softmax 또는 Sigmoid). 그림은 `uv run python src/draw_architecture.py`로 다시 만든다.
 
-**MNIST 분류 모델** (`src/train_mnist.py`): 28 × 28 이미지를 784칸 한 줄로 편 뒤 256 → 128 → 10으로 줄인다. 마지막 10개는 Softmax를 거쳐 숫자 0~9일 확률이 되고, 교차 엔트로피로 손실을 잰다. 파라미터는 235,146개이고, 그중 85%(200,960개)가 첫 층에 있다.
+**MNIST 분류 모델** (`src/train_mnist.py`): 28 × 28 이미지를 784칸 한 줄로 편 뒤 256 → 128 → 10으로 줄인다. 마지막 10개는 Softmax를 거쳐 숫자 0\~9일 확률이 되고, 교차 엔트로피로 손실을 잰다. 파라미터는 235,146개이고, 그중 85%(200,960개)가 첫 층에 있다.
 
 ![MNIST 분류 모델 아키텍처](figures/arch_mnist.png)
 
@@ -138,7 +138,7 @@ bash scripts/orbstack_demo.sh
 | 3 | `uv run python src/train_xor.py --init zero` | Zero Init 실패 재현 | 1초 | `logs/train_xor_zero.log` |
 | 4 | `uv run python src/train_mnist.py` | MNIST 1 epoch 학습. 처음 실행하면 데이터(약 11.6MB)를 `data/mnist/`에 받는다 | 20초 | `logs/train_mnist.log` |
 | 5 | `uv run python src/experiment_init.py` | 초기화 비교 실험 4가지 | 1분 | `logs/experiment_init.log`, `figures/init_*.png` |
-| 6 | `uv run python src/experiment_bonus.py` | (보너스) Dropout·L2, 활성화 함수 비교 | 7~8분 | `logs/experiment_bonus.log`, `figures/bonus_*.png` |
+| 6 | `uv run python src/experiment_bonus.py` | (보너스) Dropout·L2, 활성화 함수 비교 | 7\~8분 | `logs/experiment_bonus.log`, `figures/bonus_*.png` |
 | 7 | `uv run python src/draw_architecture.py` | 모델 아키텍처 그림 3장 | 몇 초 | `figures/arch_*.png` |
 | 8 | `uv run --with torch python src/compare_pytorch.py` | (선택) PyTorch와 같은 가중치로 값·속도 비교. PyTorch는 이때만 설치 | 1분 | `logs/compare_pytorch.log` |
 | 9 | `uv run python src/draw_activations.py` | 활성화 함수 모양과 미분 그림 | 몇 초 | `figures/activations.png` |
@@ -167,7 +167,7 @@ uv run python src/train_mnist.py --epochs 3 --init xavier --optimizer sgd
   - 미니배치 섞기(`DataLoader(..., rng=rng)`)
   - Dropout 마스크
 - 기본 seed는 0이고, `train_xor.py`, `train_mnist.py`는 `--seed`로 바꿀 수 있다.
-- `experiment_init.py`의 XOR 실험은 seed 0~19, 나머지 실험은 seed 0으로 고정되어 있다.
+- `experiment_init.py`의 XOR 실험은 seed 0\~19, 나머지 실험은 seed 0으로 고정되어 있다.
 - 같은 명령을 다시 실행하면 로그의 숫자가 그대로 나온다. 실행 시간(초)만 컴퓨터에 따라 다르다.
 
 ## 모듈 구조
@@ -299,7 +299,7 @@ print({k: f"{v[0]:.1e}" for k, v in result.items()})   # {'W': '9.7e-12', 'b': '
 
 ## 핵심 동작 설명
 
-과제 목표에 나온 개념과 구현의 핵심을 코드 위치와 함께 정리했다. 더 자세한 공부 순서와 공식은 [STUDY.md](STUDY.md)에 있다.
+과제 목표에 나온 개념과 구현의 핵심을 코드 위치와 함께 정리했다. 더 자세한 공부 순서와 공식은 [STUDY.md](STUDY.md)에 있다. 각 절 끝의 "원 논문에서" 단락은 그 방법이 처음 나온 논문의 문장을 그대로 옮기고, 이 과제 코드·결과와 연결한 것이다. 인용을 어떻게 확인했는지는 [관련 논문](#관련-논문)에 있다.
 
 ### Tensor의 구조와 backward
 
@@ -321,6 +321,30 @@ print({k: f"{v[0]:.1e}" for k, v in result.items()})   # {'W': '9.7e-12', 'b': '
 2. 손실의 기울기를 1(∂L/∂L)로 둔다.
 3. 출력에 가까운 노드부터 차례로 `_backward()`를 부른다. 각 노드는 자기 `grad`가 다 모인 뒤에 불리므로, 입력들에 넘기는 기울기가 완성된 값이다.
 
+#### 원 논문에서: 계산 그래프와 자동 미분
+
+**이 방법은 어디서 왔나** (원 논문에서: Baydin 외 2018, Paszke 외 2019)
+
+**A. G. Baydin, B. A. Pearlmutter, A. A. Radul, J. M. Siskind, "Automatic Differentiation in Machine Learning: a Survey," JMLR 18(153), 2018.** (확인한 사본: [arXiv 1502.05767 v4](https://arxiv.org/abs/1502.05767))
+
+> "numerical differentiation is simple to implement but can be highly inaccurate due to round-off and truncation errors" (p.2, 1절)
+
+> "the backpropagation algorithm is only a special case of AD" (p.17, 4.2절)
+
+→ 미분을 컴퓨터로 구하는 방법은 세 가지다. 수치 미분은 쉽지만 부정확하고 느리며, 기호 미분은 식이 부풀어 오른다. 자동 미분(AD)은 연산 하나하나의 국소 미분을 연쇄 법칙으로 이어 붙여 정확한 값을 얻는다. 신경망의 역전파는 그중 "역방향 모드"를 손실 함수에 쓴 것이다. 이 과제의 `backward()`가 바로 역방향 모드 자동 미분이고, 수치 미분은 정답지(기울기 검증)로만 쓴다([수치 미분을 검증에만 쓰는 이유](#수치-미분을-검증에만-쓰는-이유)).
+
+> "the terms define-by-run and dynamic computational graph refer to the general-purpose AD capability available in newer PyTorch-like systems where a model is a regular program in the host programming language" (p.18, 4.2절)
+
+→ 이 과제의 엔진은 이 뜻의 **동적 그래프(define-by-run)**다. 그래프를 미리 정의하지 않고, `x * y + x`를 계산하는 순간 노드가 생긴다.
+
+**A. Paszke 외, "PyTorch: An Imperative Style, High-Performance Deep Learning Library," NeurIPS 2019.** (확인한 사본: [arXiv 1912.01703](https://arxiv.org/abs/1912.01703))
+
+> "PyTorch uses the operator overloading approach, which builds up a representation of the computed function every time it is executed." (p.5, 4.3절)
+
+→ 이 과제의 `Tensor`도 `__add__`, `__mul__`, `__matmul__`을 다시 정의(연산자 오버로딩)해서, 계산할 때마다 부모 노드와 `_backward`를 기록한다. 그래서 같은 가중치와 입력이면 PyTorch와 기울기가 1e-17 수준까지 같았다([실제 프레임워크와 비교](#실제-프레임워크pytorch와-비교)).
+
+Chainer(Tokui 외 2015)의 같은 생각과, 이 방식이 수치 미분·기호 미분·정적 그래프와 어떻게 다른지는 아래 [자동 미분과 딥러닝 프레임워크 계보](#자동-미분과-딥러닝-프레임워크-계보-이-과제의-방법은-어디쯤인가)에 정리했다.
+
 ### 연쇄 법칙이 코드에서 구현되는 방식
 
 연쇄 법칙 ∂L/∂x = ∂L/∂y × ∂y/∂x를 코드로 쓰면, 각 연산의 `_backward`가 **"받은 기울기 × 자기 국소 미분"을 입력의 grad에 더하는 것**이다.
@@ -338,6 +362,75 @@ def sigmoid(self):
 `backward`가 노드를 하나 지날 때마다 국소 미분이 하나씩 곱해진다. 따라서 손실에서 x까지 가는 경로의 국소 미분이 모두 곱해진 값이 x.grad에 쌓인다.
 
 한 값이 여러 곳에 쓰이면(예: `A * A + A`) 경로마다의 기울기를 **더해야** 한다(다변수 연쇄 법칙). 그래서 `=`가 아니라 `+=`를 쓴다.
+
+#### 원 논문에서: 역전파
+
+**이 방법은 어디서 왔나** (원 논문에서: Rumelhart, Hinton, Williams 1986)
+
+**D. E. Rumelhart, G. E. Hinton, R. J. Williams, "Learning representations by back-propagating errors," Nature 323, pp. 533–536, 1986.** (확인한 사본: [Hinton 교수 홈페이지의 스캔본](https://www.cs.utoronto.ca/~hinton/absps/naturebp.pdf). 텍스트 층이 없어 쪽 그림을 읽었다)
+
+> "We describe a new learning procedure, back-propagation, for networks of neurone-like units." (p.533, 초록)
+
+> "We can then apply the chain rule to compute ∂E/∂x_j" (p.534)
+
+→ 출력의 오차에서 시작해 연쇄 법칙으로 한 층씩 거꾸로 기울기를 구한다. 이 과제의 `_backward` 함수들이 하는 일이 정확히 이것이다. 같은 쪽의 식 (6) ∂E/∂w = ∂E/∂x · y가 `Linear` 층에서 "가중치 기울기 = 입력ᵀ × 출력 기울기"가 되는 이유다.
+
+**숫자로 확인**: [사용 예시 1](#사용-예시)에서 ∂L/∂z = −0.2546이었고, 이 값이 식 (6)의 ∂E/∂x에 해당한다. 입력 x = (1, 2)가 식 (6)의 y(앞 층의 출력)에 해당한다. 둘을 곱하면 −0.2546 × 1 = −0.2546, −0.2546 × 2 = −0.5092로, 코드가 출력한 `W.grad` = [[-0.2546], [-0.5092]]와 같다.
+
+**역전파는 1986년에 처음 나온 생각이 아니다.** Baydin 외 2018(서지는 [위 계산 그래프 절](#원-논문에서-계산-그래프와-자동-미분))의 역사 절은 이렇게 정리한다.
+
+> "Prior to Werbos, the work by Linnainmaa (1970, 1976) is often cited as the first published description of the reverse mode." (p.14, 3.3절)
+
+> "Speelpenning (1980) subsequently introduced reverse mode AD as we know it, in the sense that he gave the first implementation that was actually automatic" (p.14, 3.3절)
+
+→ 역방향 모드는 신경망보다 먼저, 계산 오차 분석과 제어 이론에서 나왔다. 같은 절은 신경망 쪽에서 이 방법이 여러 번 다시 발견되다가 Rumelhart 외 1986으로 널리 알려졌다고 정리한다. Linnainmaa(핀란드어 석사 논문), Werbos(박사 논문), Speelpenning, Wengert 1964의 원문은 구하지 못해 연도와 내용은 이 서베이로만 확인했다.
+
+### 자동 미분과 딥러닝 프레임워크 계보: 이 과제의 방법은 어디쯤인가
+
+> **이 절에서 알 수 있는 것**: "컴퓨터가 미분을 대신 구하게 하는 문제"를 예전에는 어떻게 풀었고, 이 과제가 만든 엔진(NumPy 동적 그래프 + 역방향 자동 미분)이 60년 흐름의 어디에 있는지.
+
+![자동 미분과 딥러닝 프레임워크 계보](figures/lineage_autodiff.png)
+
+*그림: 가로축은 발표 연도(2005년 이후는 1년을 3배 너비로 그림). 상자가 겹치지 않게 가로 위치를 몇 년씩 옮긴 것이 있으니, 정확한 연도는 상자 안 숫자를 본다. 수치 미분·기호 미분은 한 사람의 발명이 아니라서 연도를 적지 않았다. 빨간 테두리 + 굵은 글씨가 이 과제가 쓰는 기술이다. 실선 화살표는 앞 방법을 직접 고치거나 넓힌 관계, 점선은 아이디어를 물려받은 관계다. 대표 연결만 골랐다. 연도는 이 문서에 옮긴 원 논문 발췌와 Baydin 외 2018 서베이 3.3절로 확인했다. 그림은 `uv run python src/draw_lineage.py`로 다시 만든다.*
+
+**갈래별로 무엇이 바뀌었나**
+
+| 갈래 | 방법 | 미분을 어떻게 얻나 | 한계 | 이 과제와의 관계 |
+|---|---|---|---|---|
+| 수치 미분 | 정의 그대로 (f(x + h) − f(x − h)) / 2h | 함수를 두 번 계산해 기울기를 근사 | 파라미터 하나마다 순전파 2번. MNIST 모델(235,146개)이면 한 걸음에 47만 번. h가 크면 근사 오차, 작으면 반올림 오차 | **정답지로만 사용** (`gradcheck.py`, ε = 1e-5) |
+| 기호 미분 | 수식 자체를 미분 규칙으로 바꿔 쓴다 | 정확한 식 | 식이 계속 부풀어 오르고(expression swell), if·for 같은 프로그램 흐름을 다루기 어렵다 | 쓰지 않음. Theano가 그래프 수준에서 이 방식을 썼다 |
+| 자동 미분 (역방향 모드) | 연산마다 국소 미분만 알고, 계산 순서를 거꾸로 따라가며 연쇄 법칙으로 곱한다 | 정확한 값, 순전파 1번 + 역전파 1번 | 중간값을 모두 기억해야 해서 메모리를 쓴다 | **엔진의 핵심** (`backward()`, 위상 정렬) |
+| 신경망 역전파 (1986) | 역방향 모드를 "손실 → 가중치"에 적용 | 층마다 ∂E/∂w = ∂E/∂x · y | 층별 공식을 손으로 유도해야 했다 | **학습에 사용** |
+| 정적 그래프 (Theano, TensorFlow 1) | 그래프를 먼저 정의하고 컴파일한 뒤 데이터를 흘린다(define-and-run) | 그래프 전체를 보고 최적화 | 디버깅이 어렵고, 입력마다 구조가 바뀌는 모델을 쓰기 어렵다 | 쓰지 않음 |
+| 동적 그래프 (Chainer, autograd, PyTorch) | 보통 Python 코드를 실행하면 그 순간 그래프가 생긴다(define-by-run) | 연산자 오버로딩으로 노드를 기록 | Python 오버헤드. PyTorch는 C++ 엔진과 GPU로 해결 | **이 과제와 같은 방식** |
+| 추적 + 컴파일 (JAX, torch.compile) | 함수를 한 번 실행해 연산 목록을 뽑고(추적) XLA 같은 컴파일러로 합친다 | 동적 그래프의 편의 + 정적 그래프의 속도 | 순수 함수 제약, 컴파일 시간 | 쓰지 않음 (후속 방향) |
+
+Chainer 논문(Tokui 외 2015, p.4)은 이 차이를 이렇게 정리했다.
+
+> "the computational graph is implicitly memorized when the forward computation for the training data set takes place ... This new approach is called Define-by-Run." (Tokui 외 2015, p.4, 3절)
+
+이 과제의 `Tensor._make`가 하는 일이 정확히 "순전파를 하면서 그래프를 기억하는" 것이다. 정적 그래프 쪽은 TensorFlow 백서(Abadi 외 2016, p.2, 2절)가 "A TensorFlow computation is described by a directed graph"라고 설명하듯, 그래프를 먼저 만든 뒤 실행한다.
+
+**이 과제 결과와 연결** (숫자는 [`logs/compare_pytorch.log`](logs/compare_pytorch.log), [`logs/gradient_check.log`](logs/gradient_check.log)):
+
+| 확인한 것 | 이 과제 숫자 | 뜻 |
+|---|---|---|
+| 역방향 자동 미분이 맞는가 | 수치 미분과 43개 항목 비교, 최대 상대 오차 7.7e-11 | 1970\~1986년에 나온 방법을 정확히 구현했다 |
+| 동적 그래프 방식이 PyTorch와 같은가 | 같은 가중치·입력에서 기울기 차이 1.0e-17 \~ 4.9e-17 | 2015\~2017년의 define-by-run과 같은 계산 |
+| 어디가 다른가 | MNIST 1 epoch 3.1초 vs PyTorch 2.1초(스레드 1개) | 원리는 같고, 차이는 C++·GPU·메모리 관리 같은 공학 |
+
+이 과제는 계보에서 **동적 그래프(2015\~2017) 갈래의 가장 단순한 형태**에 있다. PyTorch 논문이 말한 "연산자 오버로딩으로 실행할 때마다 그래프를 만든다"를 NumPy 위에 그대로 만든 것이다. 정적 그래프의 컴파일 최적화, JAX의 추적 + 컴파일, GPU 실행은 하지 않는다.
+
+**후속·현대 방법과 정직한 한계**
+
+| 이 과제 엔진의 한계 | 이를 푸는 현대 방법 | 대표 도구 |
+|---|---|---|
+| 연산마다 새 NumPy 배열을 만들고 Python에서 하나씩 실행 | 연산을 합쳐 한 번에 실행하는 컴파일 | `torch.compile`, JAX `jit` (XLA) |
+| CPU만 | GPU·TPU 실행 | PyTorch CUDA/MPS, JAX |
+| 중간 노드까지 모든 `.grad`를 저장, 그래프를 지우지 않음 | 잎 노드만 기울기 저장, backward 뒤 그래프 해제, 필요한 곳만 다시 계산(체크포인팅) | PyTorch 기본 동작, `torch.utils.checkpoint` |
+| 2차 미분(기울기의 기울기) 없음 | backward 자체를 다시 그래프로 기록 | PyTorch `create_graph=True`, JAX `grad(grad(f))` |
+
+한계도 있다. 위 표의 현대 도구는 이 과제에서 직접 돌려 비교하지 않았다(PyTorch만 CPU에서 비교). 계보 그림의 연결선은 논문이 서로 인용하거나 같은 저자가 이어서 만든 관계 가운데 대표적인 것만 골랐고, 모든 영향 관계를 그린 것은 아니다.
 
 ### 브로드캐스팅된 차원의 기울기 처리
 
@@ -377,6 +470,40 @@ opt.zero_grad()  →  loss = 손실(model(x), y)  →  loss.backward()  →  opt
 
 자세한 내용은 [검증 리포트](verification_report.md)에 있다.
 
+**숫자로 보는 중심 차분**: f(x) = x³, x = 2에서 진짜 기울기는 3 × 2² = 12다. ε = 1e-5로 한쪽만 보는 앞쪽 차분 (f(2 + ε) − f(2)) / ε를 계산하면 12.00006(오차 6.0e-5)이고, 양쪽을 보는 중심 차분 (f(2 + ε) − f(2 − ε)) / 2ε는 12.0000000002(오차 2.1e-10)다. 같은 ε인데 중심 차분의 오차가 약 28만 배 작다. 그래서 검증에는 중심 차분을 쓴다(값은 `uv run python`으로 직접 계산했다).
+
+#### 원 논문에서: 기울기 검증
+
+**이 방법은 어디서 왔나** (원 논문에서: CS231n 강의 노트, Baydin 외 2018)
+
+**CS231n, "Neural Networks Part 3: Gradient checks."** ([강의 노트](https://cs231n.github.io/neural-networks-3/#gradcheck))
+
+> "it is much better to use the centered difference formula" (Gradient checks 절)
+
+> "1e-7 and less you should be happy." (Gradient checks 절)
+
+→ 이 과제의 `EPS = 1e-5`, 중심 차분, 상대 오차 기준 1e-7이 이 관례와 같다. 결과는 43개 항목 최대 7.7e-11로 기준보다 1,000배 이상 작았다([검증 리포트](verification_report.md)). Baydin 외 2018(p.6, 2.1절)은 중심 차분이 오차를 h의 1차에서 2차로 줄이지만, h를 너무 작게 하면 반올림 오차가 커진다고 설명한다. 그래서 ε를 무작정 작게 하지 않고 1e-5 근처를 쓴다.
+
+수치 미분이 반올림·절단 오차 때문에 부정확할 수 있다는 Baydin 외 2018의 문장은 [계산 그래프 절](#원-논문에서-계산-그래프와-자동-미분)에 옮겼다.
+
+### SGD와 Momentum
+
+`src/optim/optimizers.py`의 `SGD.step()`은 가장 단순한 갱신이다.
+
+숫자로 먼저 보자. 가중치 w = 1.0, 기울기 g = 0.5, 학습률 η = 0.1이면 새 w는 1.0 − 0.1 × 0.5 = 0.95다. 기울기는 "손실이 커지는 쪽"을 가리키므로, 그 반대쪽으로 "기울기 × η"만큼 걷는다. 식으로는 θ ← θ − η·g다.
+
+**Momentum**은 지금 기울기 하나 대신, 지난 기울기들을 모아 둔 v(속도)로 걷는다. 식은 v ← β·v + g, θ ← θ − η·v이고 β = 0.9를 흔히 쓴다(이 과제와 PyTorch가 같은 식이다. [비교 결과](#같은-입력으로-실제로-비교한-결과)).
+- 기울기가 매번 1로 같으면 v는 1 → 1.9 → 2.71 → 3.439 → 4.0951로 커지고, 계속하면 1 / (1 − 0.9) = 10에 가까워진다. 꾸준한 방향으로는 보폭이 최대 10배까지 커진다.
+- 기울기가 +1, −1로 번갈아 바뀌면 v는 1 → −0.1 → 0.91 → −0.181 → 0.8371 → −0.2466으로, 1보다 크게 흔들리지 않는다. 지그재그가 서로 상쇄된다.
+
+(위 v 값은 v ← 0.9v + g를 `uv run python`으로 직접 계산한 것이다.)
+
+#### 원 논문에서: Momentum
+
+**이 방법은 어디서 왔나** (원 논문에서: Rumelhart, Hinton, Williams 1986. 원전으로 꼽히는 Polyak 1964는 원문 확인 못 함)
+
+Rumelhart 외 1986의 식 (9) Δw(t) = −ε∂E/∂w(t) + αΔw(t−1)(p.535. 서지는 [역전파 절](#원-논문에서-역전파), 같은 쪽의 다른 문장은 [대칭 깨기 절](#원-논문에서-대칭-깨기))는 위 v 식과 같은 모양이다. ε가 학습률 η, α가 β이고, Δw = −η·v로 놓으면 v ← α·v + g가 된다. Momentum의 원전으로 꼽히는 Polyak 1964는 원문을 구하지 못해 Sutskever 외 2013의 설명으로만 확인했다([원문을 확인하지 못한 문헌](#원문을-확인하지-못한-문헌)).
+
 ### Adam = Momentum + RMSProp
 
 `src/optim/optimizers.py`의 `Adam.step()`이 하는 계산이다.
@@ -393,7 +520,32 @@ v̂  = v / (1 − β₂ᵗ)
 - **RMSProp의 v**: 기울기가 큰 파라미터는 큰 수로 나눠 보폭을 줄이고, 작은 파라미터는 키운다.
 - 마지막 줄에서 둘이 만난다. 첫 걸음에서는 m̂/√v̂ = g/|g| = ±1이라, 모든 파라미터가 정확히 η만큼 움직인다.
 
+**첫 걸음을 숫자로**: 기울기 g = 0.02, β₁ = 0.9, β₂ = 0.999라 하자. m = 0.1 × 0.02 = 0.002로 진짜 기울기의 10분의 1밖에 안 된다(0에서 시작했기 때문). 보정하면 m̂ = 0.002 / (1 − 0.9) = 0.02로 되돌아온다. 같은 방식으로 v = 0.001 × 0.0004 = 0.0000004, v̂ = 0.0004, √v̂ = 0.02다. 그래서 m̂ / √v̂ = 0.02 / 0.02 = 1이고, 파라미터는 정확히 학습률 η만큼 움직인다. 보정하지 않으면 √v = 0.00063이라 m / √v = 0.002 / 0.00063 ≈ 3.16이 되어, 첫 걸음이 의도보다 약 3배 커진다(두 이동 평균이 0에서 출발해 서로 다른 비율로 작게 치우쳤기 때문. 값은 `uv run python`으로 계산).
+
+#### 원 논문에서: Adam
+
+**이 방법은 어디서 왔나** (원 논문에서: Kingma & Ba 2015)
+
+**D. P. Kingma, J. Ba, "Adam: A Method for Stochastic Optimization," ICLR 2015.** (확인한 사본: [arXiv 1412.6980](https://arxiv.org/abs/1412.6980))
+
+> "Our method is designed to combine the advantages of two recently popular methods: AdaGrad (Duchi et al., 2011), which works well with sparse gradients, and RMSProp (Tieleman & Hinton, 2012)" (p.1, 초록 뒤 1절)
+
+> "Good default settings for the tested machine learning problems are α = 0.001, β1 = 0.9, β2 = 0.999 and ϵ = 10−8." (p.2, Algorithm 1)
+
+→ 이 과제 `Adam`의 기본값(lr 0.001, betas (0.9, 0.999), eps 1e-8)이 이 문장과 같고, 갱신 다섯 줄도 Algorithm 1과 같은 순서다([Adam = Momentum + RMSProp](#adam--momentum--rmsprop)).
+
 ### He Initialization이 ReLU에 맞는 이유
+
+숫자로 먼저 보자. 각 초기화가 고르는 가중치 표준편차는 다음과 같다(입력 n_in, 출력 n_out. 값은 `uv run python`으로 계산).
+
+| 초기화 | 표준편차 식 | 256 → 256 층 | 784 → 256 층 |
+|---|---|---|---|
+| Random (이 과제) | 1 | 1 | 1 |
+| LeCun 외 1998 | 1/√n_in | 0.0625 | 0.0357 |
+| Xavier | √(2/(n_in + n_out)) | 0.0625 | 0.0439 |
+| He | √(2/n_in) | 0.0884 | 0.0505 |
+
+Random은 256 → 256 층에서 He보다 약 11배 크다. 입력 256개를 더할 때 하나하나가 이렇게 크면 합이 폭주한다. 그 이유를 식으로 보면 다음과 같다.
 
 층 출력 z = Σ wᵢaᵢ의 분산은 n_in · Var(w) · E[a²]이다. ReLU는 절반을 0으로 만들어 E[a²]를 이전 분산의 절반으로 줄인다. 그래서 층마다 신호 크기가 **½ · n_in · Var(w)** 배가 된다.
 
@@ -409,6 +561,38 @@ He는 이 값이 1이 되도록 **Var(w) = 2/n_in**을 고른 것이다. 분자 
 
 유도 과정과 그래프는 [실험 리포트 D](experiment_report.md#d-깊은-신경망-소실과-폭주)에 있다.
 
+#### 원 논문에서: 가중치 초기화
+
+**이 방법은 어디서 왔나** (원 논문에서: LeCun 외 1998, Glorot & Bengio 2010, He 외 2015)
+
+**Y. LeCun, L. Bottou, G. B. Orr, K.-R. Müller, "Efficient BackProp," in *Neural Networks: Tricks of the Trade*, Springer, 1998.** (확인한 사본: [LeCun 홈페이지 PDF](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf))
+
+> "weights should be randomly drawn from a distribution (e.g. uniform) with mean zero and standard deviation σw = m^(−1/2) where m is the fan-in" (PDF p.13, 4.6절)
+
+→ "입력이 m개면 가중치 표준편차를 1/√m로" 하라는 규칙이다. 입력 256개면 1/16 = 0.0625. 이 과제의 Random Init(표준편차 1)은 이 규칙보다 16배 크고, 그래서 MNIST 첫 배치 loss가 1600까지 튀었다([실험 리포트 C](experiment_report.md#c-mnist-층이-넓으면-초기화-크기가-중요해진다)).
+
+**X. Glorot, Y. Bengio, "Understanding the difficulty of training deep feedforward neural networks," AISTATS 2010, pp. 249–256.** (확인한 사본: [PMLR](https://proceedings.mlr.press/v9/glorot10a.html))
+
+> "As a compromise between these two constraints, we might want to have ∀i, Var[W^i] = 2/(n_i + n_(i+1))" (p.253, 식 12)
+
+→ 순전파 신호를 지키려면 Var = 1/n_in, 역전파 기울기를 지키려면 Var = 1/n_out이 필요하다. 둘 다 맞출 수는 없어서 평균을 낸 것이 Xavier다. 논문은 이 분산을 균등분포 U[−√6/√(n_in + n_out), +√6/√(n_in + n_out)](식 16)로 구현했다. 이 과제의 `xavier_normal`은 같은 분산을 정규분포로 뽑는다.
+
+> "The standard initialization that we have used (eq.1) gives rise to variance with the following property: nVar[W] = 1/3" (p.253)
+
+→ 당시 "표준" 초기화 U[−1/√n, 1/√n]은 분산이 1/(3n)이라, 층을 지날 때마다 신호가 줄어든다. 지금 PyTorch `nn.Linear`의 기본 초기화가 바로 이 U(−1/√n_in, 1/√n_in)이다([비교 표](#무엇이-같고-무엇이-다른가)).
+
+**K. He, X. Zhang, S. Ren, J. Sun, "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification," ICCV 2015.** (확인한 사본: [arXiv 1502.01852](https://arxiv.org/abs/1502.01852))
+
+> "Its derivation is based on the assumption that the activations are linear. This assumption is invalid for ReLU and PReLU." (p.3, 2.2절)
+
+> "This leads to a zero-mean Gaussian distribution whose standard deviation (std) is √(2/n_l). This is our way of initialization. We also initialize b = 0." (p.4, 식 10 아래)
+
+→ Xavier는 활성화가 직선(선형)이라고 가정했는데 ReLU는 음수를 0으로 지우므로 맞지 않는다. 지워진 절반을 보충하려고 분산을 2배(2/n_in)로 한 것이 He다. 이 과제 `he_normal`은 이 식 그대로이고 편향도 0으로 둔다.
+
+> "When there are L layers, the std will be 1/√(2^L) of our derived std." (p.5)
+
+→ Xavier로 ReLU 층 L개를 쌓으면 신호가 (1/√2)^L배로 준다는 예측이다. 이 과제 실험 D(784 → 256 × 10층)에서 10층 활성값 표준편차가 He 0.454, Xavier 0.0174로 약 26배 차이 났다. 예측 √(2¹⁰) = 32배와 같은 크기다(첫 층은 784 → 256이라 식이 조금 다르다).
+
 ### Zero Init의 대칭성 문제
 
 모든 가중치가 0이면 은닉 뉴런 8개가 모두 같은 입력(0)을 받아 같은 값을 낸다. 역전파에서도 같은 기울기를 받아 똑같이 바뀐다.
@@ -418,6 +602,57 @@ He는 이 값이 1이 되도록 **Var(w) = 2/n_in**을 고른 것이다. 분자 
 He 같은 무작위 초기화는 뉴런마다 다른 값에서 시작해 이 대칭을 깬다.
 
 `uv run python src/train_xor.py --init zero`로 직접 확인할 수 있다. 실행하면 100 epoch 동안 loss가 0.6931에서 +3.2e-9만큼만 변하고, 첫 층 가중치가 끝까지 모두 0으로 남는다.
+
+#### 원 논문에서: 대칭 깨기
+
+**이 방법은 어디서 왔나** (원 논문에서: Rumelhart, Hinton, Williams 1986. 서지는 [역전파 절](#원-논문에서-역전파))
+
+> "To break symmetry we start with small random weights." (p.535)
+
+→ 이 과제 Zero Init 실험의 결론과 같다. 같은 쪽의 식 (9) Δw(t) = −ε∂E/∂w(t) + αΔw(t−1)는 지금의 Momentum이고, 그림 4 설명에는 가중치를 매번 0.2%씩 줄이는 "weight-decay"도 나온다. 1986년 논문 하나에 역전파, 무작위 초기화, Momentum, weight decay가 모두 들어 있다.
+
+### 초기화 기법 계보: 이 과제의 방법은 어디쯤인가
+
+> **이 절에서 알 수 있는 것**: "가중치를 처음에 어떤 값으로 둘까"라는 문제를 예전에는 어떻게 풀었고, 이 과제가 비교한 Zero / Random / Xavier / He가 그 흐름의 어디에 있는지.
+
+![가중치 초기화 기법 계보](figures/lineage_init.png)
+
+*그림: 위 네 줄은 발표 연도 순서(2005년 이후는 1년을 3배 너비로 그림), 맨 아래 줄은 이 과제가 비교한 4종이다(가로 위치는 연결선을 보이려고 둔 것이고 연도와 상관없다). 빨간 테두리 + 굵은 글씨가 이 과제가 쓰거나 비교한 기법이다. "2006\~ 비지도 층별 사전 학습"은 Glorot & Bengio 2010 초록과 Saxe 외 2014가 비교 대상으로 언급한 흐름이고, 그 원 논문은 확인하지 못했다. 그림은 `uv run python src/draw_lineage.py`로 다시 만든다.*
+
+**갈래별로 무엇이 바뀌었나**
+
+1. **대칭 깨기 (1986)**: Rumelhart 외 1986은 "작은 무작위 값"이면 충분하다고 했다(그림 1의 실험은 −0.3 \~ 0.3 균등분포). 얼마나 작아야 하는지는 정하지 않았다. 이 과제의 **Zero Init**은 이 조건을 어긴 경우라서, XOR loss가 0.6931에서 움직이지 않았다.
+2. **입력 개수로 크기 맞추기 (1998)**: LeCun 외 1998은 표준편차를 1/√n_in으로 하라고 했다. 입력이 많으면 더해지는 값이 많으니 하나하나를 작게 하자는 생각이다. 이 과제의 **Random Init N(0, 1)**은 입력 수를 무시해서, 784 → 256 층에서 신호가 커지고 MNIST 첫 배치 loss가 1600까지 튀었다.
+3. **층별 사전 학습 (2006\~)**: 깊은 신경망을 무작위 초기화로 학습하기 어려워서, 한 층씩 비지도로 먼저 학습한 값을 초깃값으로 썼다. Glorot & Bengio 2010의 동기가 "왜 그냥 무작위 초기화는 안 되나"였다.
+4. **분산 유지 공식 (2010, 2015)**: Glorot & Bengio 2010은 순전파와 역전파 모두에서 분산이 1배로 유지되는 조건을 풀어 **Xavier**(Var = 2/(n_in + n_out))를 냈다. He 외 2015는 ReLU가 절반을 지운다는 점을 넣어 **He**(Var = 2/n_in)로 고쳤다. 이 과제의 기본값이다.
+5. **다른 길 (2014\~2019)**: 크기만 맞추는 대신 직교 행렬로 시작하거나(Saxe 외 2014, LSUV 2016), 층마다 출력을 정규화해 초기화에 덜 민감하게 만들거나(Batch Normalization 2015), 잔차 연결 구조에 맞춰 크기를 다시 정했다(Fixup 2019).
+
+**논문이 보고한 숫자** (원 논문의 표·본문에서 확인한 값)
+
+| 논문 | 조건 | 결과 |
+|---|---|---|
+| Glorot & Bengio 2010, Table 1 (p.255) | MNIST, 은닉층 5개, Tanh | 표준 초기화 1.76% → Xavier 1.64% (테스트 오류). Sigmoid + 표준 초기화는 2.21% |
+| He 외 2015, 2.2절 (p.5\~6) | ImageNet, ReLU 14층 모델 | Xavier 33.90 / 13.44, He 33.82 / 13.34 (top-1 / top-5 오류 %). "뚜렷한 우열 없음" |
+| He 외 2015, 그림 3 (p.5) | ImageNet, ReLU 30층 모델 | He는 수렴, Xavier는 "completely stalls"(기울기가 사라져 학습이 멈춤) |
+| Ioffe & Szegedy 2015 (BN), 초록 | ImageNet | "less careful about initialization": 정규화가 있으면 초기화에 덜 민감 |
+| Zhang 외 2019 (Fixup), 초록 | 잔차 신경망 | 정규화 없이 10,000층까지 안정적으로 학습 |
+| (참고) 이 과제 실험 C | MNIST 784 → 256 → 256 → 10, SGD 1 epoch | Zero 11.3%, Random 60.0%, Xavier 93.3%, He 93.9% (정확도) |
+| (참고) 이 과제 실험 D | 784 → 256 × 10층, 학습 전 | 10층 활성값 표준편차 Random 2.73e+10, Xavier 0.0174, He 0.454 |
+
+**이 과제 결과와 연결** ([`logs/experiment_init.log`](logs/experiment_init.log)):
+- He 외 2015의 결론 "얕으면 Xavier와 He가 비슷하고, 깊으면 Xavier가 멈춘다"가 이 과제에서도 그대로 나왔다. 3층 MNIST에서는 Xavier 93.3%, He 93.9%로 비슷했고, 10층에서는 Xavier 신호가 층마다 약 0.75배로 줄어 10층에서 0.0174가 됐다(He는 0.454로 유지).
+- Glorot & Bengio 2010의 Table 1에서 표준 초기화와 Xavier의 차이는 0.12%p(1.76 → 1.64%)로 작았다. 반면 이 과제의 Random N(0, 1)은 "표준" 초기화보다 훨씬 커서(분산 1 vs 1/(3n)) 차이가 33%p(60.0% vs 93.3%)로 컸다. 초기화 크기가 조금 틀리면 느려지고, 크게 틀리면 학습이 망가진다는 뜻이다.
+- 이 과제는 계보에서 **2015년 He 초기화**까지를 직접 구현하고 그 앞 단계(Zero, Random, Xavier)와 비교한 위치다.
+
+**후속·현대 방법과 정직한 한계**
+
+| 이 과제 초기화의 한계 | 이를 푸는 현대 방법 | 대표 예 |
+|---|---|---|
+| He 공식은 학습 **시작** 때만 분산을 맞춘다. 학습 중 분포가 바뀌는 것은 막지 못한다 | 층마다 출력을 정규화 | Batch Normalization(2015), Transformer의 Layer Normalization |
+| 공식이 "층이 일렬로 쌓인" 구조를 가정한다. 잔차 연결이 있으면 신호가 층마다 더해져 커진다 | 잔차 구조에 맞춘 크기 조정 | Fixup(2019) |
+| 분포 가정(입력 독립, 평균 0)이 실제 데이터와 다를 수 있다 | 실제 데이터를 한 번 흘려 층마다 분산을 1로 맞춤 | LSUV(2016) |
+
+한계도 있다. 이 과제에서 가장 깊은 모델은 실험 D의 선형 층 11개(784 → 256 × 10층 → 10)라, He 외 2015의 30층 "멈춤"이나 Fixup의 10,000층 같은 상황은 재현하지 않았다. Batch Normalization, LSUV, Fixup은 구현하거나 실험하지 않았고, 위 표의 효과는 논문이 보고한 것이다.
 
 ## 실제 프레임워크(PyTorch)와 비교
 
@@ -431,13 +666,13 @@ He 같은 무작위 초기화는 뉴런마다 다른 값에서 시작해 이 대
 |---|---|---|
 | 손실(loss) | 둘 다 2.272791848370, 차이 0 | 순전파 계산이 같다 |
 | logits 최대 차이 | 1.0e-15 | 컴퓨터 반올림 수준 |
-| 6개 파라미터 기울기 최대 차이 | 1.0e-17 ~ 4.9e-17 (기울기 크기는 1e-2 수준) | 역전파가 같다. 차이는 기울기 크기의 1조분의 1보다 작다 |
+| 6개 파라미터 기울기 최대 차이 | 1.0e-17 \~ 4.9e-17 (기울기 크기는 1e-2 수준) | 역전파가 같다. 차이는 기울기 크기의 1조분의 1보다 작다 |
 | SGD(momentum 0.9) 30걸음 뒤 파라미터 차이 | 2.5e-16 | 갱신 공식이 같다 (v ← 0.9v + g, θ ← θ − η·v) |
 | Adam 30걸음 뒤 파라미터 차이 | 5.7e-15 | 갱신 공식이 같다 (치우침 보정, ε 위치까지) |
 | AdamW(weight decay 0.1) 30걸음 뒤 파라미터 차이 | 5.6e-15 | 분리된 weight decay의 순서까지 같다 (편향은 둘 다 제외) |
 | Adam + L2 1e-2, PyTorch 기본 설정 | 6.0e-03 | **다르다**: PyTorch는 편향에도 L2를 건다 |
 | 같은 조건, PyTorch에서 편향만 L2 제외 | 5.8e-15 | 우리 방식(가중치 행렬에만 L2)과 같아진다 |
-| MNIST 1 epoch 학습 시간 (CPU, float32) | 우리 3.1초, PyTorch 2.1초(스레드 1개) / 1.4초(8개) | 이 작은 MLP에서는 1.5~2.3배 차이 |
+| MNIST 1 epoch 학습 시간 (CPU, float32) | 우리 3.1초, PyTorch 2.1초(스레드 1개) / 1.4초(8개) | 이 작은 MLP에서는 1.5\~2.3배 차이 |
 
 속도 차이가 작은 이유: 이 모델은 시간의 대부분이 행렬 곱이고, 행렬 곱은 NumPy도 PyTorch도 같은 종류의 고속 라이브러리(BLAS)에 맡긴다. PyTorch가 크게 빨라지는 것은 GPU를 쓰거나, 합성곱처럼 연산이 많고 복잡한 모델일 때다. 실행 시간은 컴퓨터 상태에 따라 달라진다(`logs/train_mnist.log`의 17.2초는 평가와 기록을 포함하고 컴퓨터가 바쁠 때 잰 값이다).
 
@@ -549,7 +784,7 @@ MNIST 1,000장으로 큰 모델을 100 epoch 학습했다.
 - **Dropout 0.5**: 테스트 정확도가 90.59%에서 **91.41%** 로 올랐고, 학습-테스트 차이가 9.4%p에서 8.6%p로 줄었다.
 - **L2(1e-3)**: Adam과 함께 쓰니 효과가 작았다(+0.3%p). 실험 리포트에서 이유(AdamW가 나온 배경)를 설명했다.
 
-Dropout과 L2가 처음 제안된 논문과 그 논문의 MNIST 결과는 [관련 논문](#관련-논문)에 정리했다.
+Dropout과 L2가 처음 제안된 논문과 그 논문의 MNIST 결과는 아래 [원 논문에서: Dropout](#원-논문에서-dropout), [원 논문에서: L2 규제](#원-논문에서-l2-규제-weight-decay)에 정리했다.
 
 #### 규제 종류별 설명과 비교 실험
 
@@ -571,7 +806,7 @@ Dropout과 L2가 처음 제안된 논문과 그 논문의 MNIST 결과는 [관�
 | **Dropout** | 학습 때 뉴런을 확률 p로 끄고 남은 것을 1/(1 − p)배 (`Dropout(p)`) | 어느 뉴런도 다른 뉴런에 기댈 수 없게 해 함께 외우는 것을 막는다 | p = 0.5면 매 걸음 뉴런 512개 중 약 256개만 일한다 |
 | **조기 종료** | 검증 정확도가 가장 높았던 epoch의 모델을 쓴다 | 외우기 시작하기 전에 멈춘다 | 아래 실험의 "검증 최고 epoch" |
 
-**비교 실험** (`src/experiment_regularization.py`, [로그](logs/experiment_regularization.log)): 위 보너스 실험과 같은 조건(MNIST 1,000장, 784 → 512 → 512 → 10, Adam lr 0.001, 100 epoch, seed 0)에서 규제마다 세기를 3~4가지로 바꿔 학습했다. 세기는 테스트가 아니라, 학습에 쓰지 않은 MNIST 학습 이미지 10,000장(검증 데이터)의 정확도로 골랐다.
+**비교 실험** (`src/experiment_regularization.py`, [로그](logs/experiment_regularization.log)): 위 보너스 실험과 같은 조건(MNIST 1,000장, 784 → 512 → 512 → 10, Adam lr 0.001, 100 epoch, seed 0)에서 규제마다 세기를 3\~4가지로 바꿔 학습했다. 세기는 테스트가 아니라, 학습에 쓰지 않은 MNIST 학습 이미지 10,000장(검증 데이터)의 정확도로 골랐다.
 
 | 규제 | 시도한 세기 | 검증으로 고른 값 | 테스트 정확도 | 규제 없음 대비 | 학습-테스트 차이 | FC1 가중치 중 \|w\| < 0.001 |
 |---|---|---|---|---|---|---|
@@ -589,7 +824,7 @@ Dropout과 L2가 처음 제안된 논문과 그 논문의 MNIST 결과는 [관�
 
 **결과에서 배운 것**
 
-- **모든 규제가 효과는 있지만 작다(+0.1 ~ +0.8%p).** 학습 데이터가 1,000장뿐이라 어떤 규제로도 학습 정확도 100%를 막지 못했다. 외우는 것을 근본적으로 줄이는 방법은 데이터를 늘리는 것이다(같은 모델을 60,000장으로 학습하면 1 epoch에 93~97%).
+- **모든 규제가 효과는 있지만 작다(+0.1 \~ +0.8%p).** 학습 데이터가 1,000장뿐이라 어떤 규제로도 학습 정확도 100%를 막지 못했다. 외우는 것을 근본적으로 줄이는 방법은 데이터를 늘리는 것이다(같은 모델을 60,000장으로 학습하면 1 epoch에 93\~97%).
 - **0.2%p 안팎의 차이는 순위를 믿기 어렵다.** 테스트 10,000장으로 잰 정확도 91%는 우연에 따라 ±0.29%p쯤 흔들린다(표준오차 √(0.91 × 0.09 / 10,000)). 실제로 Dropout + Max-norm은 검증에서 Dropout보다 높았지만(91.21% vs 90.98%) 테스트에서는 낮았다(91.24% vs 91.41%). 확실히 말할 수 있는 것은 "Dropout과 L1이 가장 효과가 컸고, 너무 센 규제는 오히려 나빴다(L1 λ = 1e-3: 87.45%, L2 λ = 1e-2: 89.46%)" 정도다.
 - **L1은 가중치를 정말로 0으로 만든다.** λ = 1e-4에서는 FC1 가중치의 96.5%가 0 근처가 됐는데도 정확도는 89.49%였다. 가중치 4%만으로도 꽤 맞힌다는 뜻이다. 가중치 분포 그림에서 L1은 0에 뾰족한 기둥이 서고 양옆이 넓게 퍼진 모양이다.
 - **MNIST에는 "늘 0인 픽셀"이 있다.** 이 1,000장에서는 784개 픽셀 중 166개(21.2%, 주로 가장자리)가 모든 이미지에서 0이다. 이 픽셀에서 나가는 가중치는 데이터에서 오는 기울기가 늘 0이라, 규제만 받는다. L2와 L1은 가장 약한 세기에서도 이 가중치를 **100%** 0 근처로 만들었고, AdamW는 λ = 1에서도 7.6%만 그랬다.
@@ -605,216 +840,9 @@ Dropout과 L2가 처음 제안된 논문과 그 논문의 MNIST 결과는 [관�
 - 학습률을 크게 쓰고 싶다 → **Max-norm**으로 가중치 폭주를 막는다(Dropout과 함께).
 - 어떤 경우든 → 검증 데이터로 **조기 종료**, 가능하면 **데이터 증강**.
 
-### 보너스 2. 다양한 활성화 함수 구현
+#### 원 논문에서: Dropout
 
-- [x] Tanh, LeakyReLU, ELU 활성화 함수와 역전파 로직을 구현한다. → `src/core/tensor.py`의 `tanh`, `leaky_relu`, `elu`, `src/nn/layers.py`의 레이어
-- [x] 모든 활성화의 역전파를 수치 미분으로 검증한다. → `gradient_check.py`
-
-![활성화 함수 비교](figures/bonus_activations.png)
-
-MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
-- ReLU 93.94%, LeakyReLU 93.91%, ELU 92.48%, Tanh 92.10%
-- Sigmoid는 75.97%로 크게 뒤졌다. 미분이 최대 0.25라 층을 지날 때마다 기울기가 줄기 때문이다(기울기 소실).
-
-#### 활성화 함수의 모양과 쓰임
-
-![활성화 함수의 모양과 미분](figures/activations.png)
-
-실선이 함수, 점선이 미분이다. 미분은 손으로 쓴 식이 아니라 이 프레임워크의 `backward()`로 구한 값이다(`uv run python src/draw_activations.py`).
-
-**왜 활성화 함수가 필요한가**: 활성화 없이 FC만 쌓으면 아무리 깊어도 결국 FC 하나와 같다. 예를 들어 y = 2x를 하고 다시 3배 하면 y = 6x로, 한 번 곱한 것과 같다. 활성화 함수가 중간중간 "꺾어" 줘야 XOR처럼 직선 하나로 나눌 수 없는 문제를 풀 수 있다.
-
-**미분 모양이 학습 속도를 정한다**: 역전파에서 기울기는 층을 지날 때마다 활성화의 미분이 곱해진다. Sigmoid의 미분은 최대 0.25라서, 10층을 지나면 많아야 0.25¹⁰ ≈ 0.000001배(100만분의 1)로 줄어든다. 이것이 기울기 소실이고, 이 과제 MNIST 실험에서 Sigmoid만 75.97%로 크게 뒤진 이유다. ReLU 계열은 양수 쪽 미분이 정확히 1이라 몇 층을 지나도 줄지 않는다.
-
-| 함수 | 식 | 출력 범위 | 장점 | 단점 | 주로 쓰는 곳 |
-|---|---|---|---|---|---|
-| **Sigmoid** | 1 / (1 + e⁻ˣ) | 0 ~ 1 | 출력을 바로 **확률**로 읽을 수 있다 | 미분 최대 0.25 → 깊으면 기울기 소실. 출력이 늘 양수라 다음 층 기울기 부호가 한쪽으로 쏠린다 | **이진 분류의 출력층**(이 과제 XOR), 여러 정답이 동시에 가능한 다중 레이블 출력, LSTM·GRU의 게이트(0 = 닫힘, 1 = 열림) |
-| **Tanh** | (eˣ − e⁻ˣ) / (eˣ + e⁻ˣ) | −1 ~ 1 | **0을 중심**으로 양·음이 고르게 나와 Sigmoid보다 학습이 잘 된다. 미분 최대 1 | 양 끝(x > 3 또는 x < −3)에서는 여전히 미분이 0에 가까워 소실 | **RNN·LSTM의 은닉 상태**, −1 ~ 1 범위의 값을 내야 하는 출력(예: 생성 모델이 만든 이미지 픽셀) |
-| **ReLU** | max(0, x) | 0 ~ ∞ | 계산이 가장 싸고, 양수 쪽 미분이 1이라 **깊은 신경망도 잘 학습**된다. 음수는 0이 되어 활성이 희소해진다 | 입력이 계속 음수인 뉴런은 미분도 0이라 영영 다시 안 켜질 수 있다(**죽은 ReLU**) | **은닉층의 기본값**: MLP, CNN 등 대부분의 심층 신경망. He 초기화와 짝 |
-| **LeakyReLU** | x (x > 0), 0.01x (x ≤ 0) | −∞ ~ ∞ | 음수 쪽에도 작은 기울기(0.01)가 남아 **죽은 ReLU를 막는다** | 음수 쪽 기울기(0.01)를 정해야 한다. 대부분의 문제에서 ReLU와 차이가 작다 | 죽은 뉴런이 많이 생길 때, 학습이 불안정한 모델(예: GAN의 판별자) |
-| **ELU** | x (x > 0), α(eˣ − 1) (x ≤ 0) | −α ~ ∞ | 음수 쪽이 매끄럽게 −α로 수렴해 출력 평균이 0에 가까워지고, 미분이 끊기지 않는다 | exp 계산이 있어 ReLU보다 느리다 | ReLU 대신 더 빠른 수렴을 노릴 때(Clevert 외 2016은 CIFAR 등에서 ReLU보다 빨리 수렴한다고 보고) |
-| **Softmax** | eᶻⁱ / Σⱼ eᶻʲ | 각 0 ~ 1, 합 1 | 점수 여러 개를 **합이 1인 확률**로 바꾼다. 큰 점수를 더 크게 강조한다 | 은닉층에는 쓰지 않는다(출력끼리 서로 묶여 있음). 큰 값에서 넘치므로 최댓값을 빼고 계산해야 한다 | **다중 분류의 출력층**(이 과제 MNIST 10개 숫자), 어텐션 가중치 |
-
-**이 과제 실험 결과와 연결** (MNIST 784 → 256 → 256 → 10, SGD 1 epoch, [로그](logs/experiment_bonus.log)):
-- ReLU 93.94% ≈ LeakyReLU 93.91%: 1 epoch 동안 죽은 뉴런이 문제가 될 만큼 생기지 않아 차이가 거의 없었다.
-- ELU 92.48%, Tanh 92.10%: 은닉층에서 잘 동작하지만 이 설정에서는 ReLU보다 조금 낮았다.
-- Sigmoid 75.97%: 100번째 걸음의 loss가 2.245로, 처음(무작위 추측 ≈ ln 10 = 2.30)과 거의 같았다. 기울기 소실로 학습이 늦게 시작했다.
-
-정리하면, **은닉층은 ReLU(문제가 있으면 LeakyReLU, ELU), 출력층은 문제 종류에 맞춰** 고른다: 이진 분류는 Sigmoid, 다중 분류는 Softmax, 값 예측(회귀)은 활성화 없이 그대로.
-
-## 관련 논문
-
-원문 PDF를 내려받아 텍스트를 뽑은 뒤 아래 인용문이 원문에 그대로 있는지 확인했다(줄바꿈 하이픈과 띄어쓰기만 정리). Rumelhart 외 1986은 스캔본이라 쪽 그림을 직접 읽어 확인했다. 쪽 번호는 학술지 쪽 번호가 있으면 그것을, arXiv 사본이면 PDF 쪽을 적었다. 원문을 구하지 못한 문헌은 인용 없이 요약만 적고 "못 함"으로 표시했다.
-
-| 방법 | 이 과제 코드 | 원 논문 | 원문 확인 |
-|---|---|---|---|
-| 역방향 자동 미분 (계산 그래프 + 연쇄 법칙) | `src/core/tensor.py`, `src/core/autograd.py` | Linnainmaa 1970 (역방향 모드 첫 기술), Speelpenning 1980 (첫 자동 구현) | 못 함 (Baydin 외 2018 서베이로 확인) |
-| 자동 미분 개념 정리, 수치·기호 미분과 비교 | 위 전체, `src/core/gradcheck.py` | Baydin 외 2018 서베이 | 확인 |
-| 역전파와 Momentum 갱신식 | `backward()`, `SGD(momentum=)` | Rumelhart, Hinton, Williams 1986 | 확인 (스캔본) |
-| 연산자 오버로딩으로 그래프 만들기 | `Tensor.__add__`, `__mul__`, `__matmul__` | Paszke 외 2019 (PyTorch) | 확인 |
-| 수치 미분 기울기 검증 (중심 차분, 상대 오차) | `src/core/gradcheck.py`, `src/gradient_check.py` | Baydin 외 2018 (오차 분석), CS231n 강의 노트 | 확인 |
-| Random 초기화의 원래 목적 (대칭 깨기) | `init.random_normal`, 비교용 `init.zeros` | Rumelhart 외 1986 | 확인 (스캔본) |
-| 입력 개수로 크기 맞추기 (표준편차 1/√n_in) | (이 과제는 쓰지 않음. Xavier·He의 출발점) | LeCun 외 1998 | 확인 |
-| Xavier 초기화 | `init.xavier_normal` | Glorot & Bengio 2010 | 확인 |
-| He 초기화 (기본값) | `init.he_normal` | He 외 2015 | 확인 |
-| Momentum | `SGD(momentum=)` | Polyak 1964 | 못 함 (Sutskever 외 2013의 설명으로 확인) |
-| Adam | `Adam` | Kingma & Ba 2015 | 확인 |
-| AdamW | `AdamW` | Loshchilov & Hutter 2019 | 확인 |
-| L2 (weight decay) | `weight_decay=` | Krogh & Hertz 1992 | 확인 |
-| L1 | `l1=` | Tibshirani 1996 (Lasso) | 못 함 |
-| Dropout, Max-norm | `nn.Dropout`, `max_norm=` | Hinton 외 2012, Srivastava 외 2014 | 확인 (Srivastava 외 2014) |
-| ReLU | `Tensor.relu`, `nn.ReLU` | Nair & Hinton 2010, Glorot 외 2011 | 확인 |
-| LeakyReLU | `Tensor.leaky_relu`, `nn.LeakyReLU(0.01)` | Maas 외 2013 | 확인 |
-| ELU | `Tensor.elu`, `nn.ELU(1.0)` | Clevert 외 2016 | 확인 |
-
-### 자동 미분과 역전파
-
-**A. G. Baydin, B. A. Pearlmutter, A. A. Radul, J. M. Siskind, "Automatic Differentiation in Machine Learning: a Survey," JMLR 18(153), 2018.** (확인한 사본: [arXiv 1502.05767 v4](https://arxiv.org/abs/1502.05767))
-
-> "numerical differentiation is simple to implement but can be highly inaccurate due to round-off and truncation errors" (p.2, 1절)
-
-> "the backpropagation algorithm is only a special case of AD" (p.17, 4.2절)
-
-→ 미분을 컴퓨터로 구하는 방법은 세 가지다. 수치 미분은 쉽지만 부정확하고 느리며, 기호 미분은 식이 부풀어 오른다. 자동 미분(AD)은 연산 하나하나의 국소 미분을 연쇄 법칙으로 이어 붙여 정확한 값을 얻는다. 신경망의 역전파는 그중 "역방향 모드"를 손실 함수에 쓴 것이다. 이 과제의 `backward()`가 바로 역방향 모드 자동 미분이고, 수치 미분은 정답지(기울기 검증)로만 쓴다([수치 미분을 검증에만 쓰는 이유](#수치-미분을-검증에만-쓰는-이유)).
-
-> "Prior to Werbos, the work by Linnainmaa (1970, 1976) is often cited as the first published description of the reverse mode." (p.14, 3.3절)
-
-> "Speelpenning (1980) subsequently introduced reverse mode AD as we know it, in the sense that he gave the first implementation that was actually automatic" (p.14, 3.3절)
-
-→ 역방향 모드는 신경망보다 먼저, 계산 오차 분석과 제어 이론에서 나왔다. 같은 절은 신경망 쪽에서 이 방법이 여러 번 다시 발견되다가 Rumelhart 외 1986으로 널리 알려졌다고 정리한다. Linnainmaa(핀란드어 석사 논문), Werbos(박사 논문), Speelpenning, Wengert 1964의 원문은 구하지 못해 연도와 내용은 이 서베이로만 확인했다.
-
-> "the terms define-by-run and dynamic computational graph refer to the general-purpose AD capability available in newer PyTorch-like systems where a model is a regular program in the host programming language" (p.18, 4.2절)
-
-→ 이 과제의 엔진은 이 뜻의 **동적 그래프(define-by-run)**다. 그래프를 미리 정의하지 않고, `x * y + x`를 계산하는 순간 노드가 생긴다.
-
-**D. E. Rumelhart, G. E. Hinton, R. J. Williams, "Learning representations by back-propagating errors," Nature 323, pp. 533–536, 1986.** (확인한 사본: [Hinton 교수 홈페이지의 스캔본](https://www.cs.utoronto.ca/~hinton/absps/naturebp.pdf). 텍스트 층이 없어 쪽 그림을 읽었다)
-
-> "We describe a new learning procedure, back-propagation, for networks of neurone-like units." (p.533, 초록)
-
-> "We can then apply the chain rule to compute ∂E/∂x_j" (p.534)
-
-→ 출력의 오차에서 시작해 연쇄 법칙으로 한 층씩 거꾸로 기울기를 구한다. 이 과제의 `_backward` 함수들이 하는 일이 정확히 이것이다. 같은 쪽의 식 (6) ∂E/∂w = ∂E/∂x · y가 `Linear` 층에서 "가중치 기울기 = 입력ᵀ × 출력 기울기"가 되는 이유다.
-
-> "To break symmetry we start with small random weights." (p.535)
-
-→ 이 과제 Zero Init 실험의 결론과 같다. 같은 쪽의 식 (9) Δw(t) = −ε∂E/∂w(t) + αΔw(t−1)는 지금의 Momentum이고, 그림 4 설명에는 가중치를 매번 0.2%씩 줄이는 "weight-decay"도 나온다. 1986년 논문 하나에 역전파, 무작위 초기화, Momentum, weight decay가 모두 들어 있다.
-
-**A. Paszke 외, "PyTorch: An Imperative Style, High-Performance Deep Learning Library," NeurIPS 2019.** (확인한 사본: [arXiv 1912.01703](https://arxiv.org/abs/1912.01703))
-
-> "PyTorch uses the operator overloading approach, which builds up a representation of the computed function every time it is executed." (p.5, 4.3절)
-
-→ 이 과제의 `Tensor`도 `__add__`, `__mul__`, `__matmul__`을 다시 정의(연산자 오버로딩)해서, 계산할 때마다 부모 노드와 `_backward`를 기록한다. 그래서 같은 가중치와 입력이면 PyTorch와 기울기가 1e-17 수준까지 같았다([실제 프레임워크와 비교](#실제-프레임워크pytorch와-비교)).
-
-### 기울기 검증
-
-**CS231n, "Neural Networks Part 3: Gradient checks."** ([강의 노트](https://cs231n.github.io/neural-networks-3/#gradcheck))
-
-> "it is much better to use the centered difference formula" (Gradient checks 절)
-
-> "1e-7 and less you should be happy." (Gradient checks 절)
-
-→ 이 과제의 `EPS = 1e-5`, 중심 차분, 상대 오차 기준 1e-7이 이 관례와 같다. 결과는 43개 항목 최대 7.7e-11로 기준보다 1,000배 이상 작았다([검증 리포트](verification_report.md)). Baydin 외 2018(p.6, 2.1절)은 중심 차분이 오차를 h의 1차에서 2차로 줄이지만, h를 너무 작게 하면 반올림 오차가 커진다고 설명한다. 그래서 ε를 무작정 작게 하지 않고 1e-5 근처를 쓴다.
-
-### 가중치 초기화
-
-**Y. LeCun, L. Bottou, G. B. Orr, K.-R. Müller, "Efficient BackProp," in *Neural Networks: Tricks of the Trade*, Springer, 1998.** (확인한 사본: [LeCun 홈페이지 PDF](http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf))
-
-> "weights should be randomly drawn from a distribution (e.g. uniform) with mean zero and standard deviation σw = m^(−1/2) where m is the fan-in" (PDF p.13, 4.6절)
-
-→ "입력이 m개면 가중치 표준편차를 1/√m로" 하라는 규칙이다. 입력 256개면 1/16 = 0.0625. 이 과제의 Random Init(표준편차 1)은 이 규칙보다 16배 크고, 그래서 MNIST 첫 배치 loss가 1600까지 튀었다([실험 리포트 C](experiment_report.md#c-mnist-층이-넓으면-초기화-크기가-중요해진다)).
-
-**X. Glorot, Y. Bengio, "Understanding the difficulty of training deep feedforward neural networks," AISTATS 2010, pp. 249–256.** (확인한 사본: [PMLR](https://proceedings.mlr.press/v9/glorot10a.html))
-
-> "As a compromise between these two constraints, we might want to have ∀i, Var[W^i] = 2/(n_i + n_(i+1))" (p.253, 식 12)
-
-→ 순전파 신호를 지키려면 Var = 1/n_in, 역전파 기울기를 지키려면 Var = 1/n_out이 필요하다. 둘 다 맞출 수는 없어서 평균을 낸 것이 Xavier다. 논문은 이 분산을 균등분포 U[−√6/√(n_in + n_out), +√6/√(n_in + n_out)](식 16)로 구현했다. 이 과제의 `xavier_normal`은 같은 분산을 정규분포로 뽑는다.
-
-> "The standard initialization that we have used (eq.1) gives rise to variance with the following property: nVar[W] = 1/3" (p.253)
-
-→ 당시 "표준" 초기화 U[−1/√n, 1/√n]은 분산이 1/(3n)이라, 층을 지날 때마다 신호가 줄어든다. 지금 PyTorch `nn.Linear`의 기본 초기화가 바로 이 U(−1/√n_in, 1/√n_in)이다([비교 표](#무엇이-같고-무엇이-다른가)).
-
-**K. He, X. Zhang, S. Ren, J. Sun, "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification," ICCV 2015.** (확인한 사본: [arXiv 1502.01852](https://arxiv.org/abs/1502.01852))
-
-> "Its derivation is based on the assumption that the activations are linear. This assumption is invalid for ReLU and PReLU." (p.3, 2.2절)
-
-> "This leads to a zero-mean Gaussian distribution whose standard deviation (std) is √(2/n_l). This is our way of initialization. We also initialize b = 0." (p.4, 식 10 아래)
-
-→ Xavier는 활성화가 직선(선형)이라고 가정했는데 ReLU는 음수를 0으로 지우므로 맞지 않는다. 지워진 절반을 보충하려고 분산을 2배(2/n_in)로 한 것이 He다. 이 과제 `he_normal`은 이 식 그대로이고 편향도 0으로 둔다.
-
-> "When there are L layers, the std will be 1/√(2^L) of our derived std." (p.5)
-
-→ Xavier로 ReLU 층 L개를 쌓으면 신호가 (1/√2)^L배로 준다는 예측이다. 이 과제 실험 D(784 → 256 × 10층)에서 10층 활성값 표준편차가 He 0.454, Xavier 0.0174로 약 26배 차이 났다. 예측 √(2¹⁰) = 32배와 같은 크기다(첫 층은 784 → 256이라 식이 조금 다르다).
-
-### 옵티마이저와 활성화 함수
-
-**D. P. Kingma, J. Ba, "Adam: A Method for Stochastic Optimization," ICLR 2015.** (확인한 사본: [arXiv 1412.6980](https://arxiv.org/abs/1412.6980))
-
-> "Our method is designed to combine the advantages of two recently popular methods: AdaGrad (Duchi et al., 2011), which works well with sparse gradients, and RMSProp (Tieleman & Hinton, 2012)" (p.1, 초록 뒤 1절)
-
-> "Good default settings for the tested machine learning problems are α = 0.001, β1 = 0.9, β2 = 0.999 and ϵ = 10−8." (p.2, Algorithm 1)
-
-→ 이 과제 `Adam`의 기본값(lr 0.001, betas (0.9, 0.999), eps 1e-8)이 이 문장과 같고, 갱신 다섯 줄도 Algorithm 1과 같은 순서다([Adam = Momentum + RMSProp](#adam--momentum--rmsprop)).
-
-**V. Nair, G. E. Hinton, "Rectified Linear Units Improve Restricted Boltzmann Machines," ICML 2010.** (확인한 사본: [Hinton 교수 홈페이지](https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf))
-
-> "Unlike binary units, rectified linear units preserve information about relative intensities as information travels through multiple layers of feature detectors." (p.1, 초록)
-
-**X. Glorot, A. Bordes, Y. Bengio, "Deep Sparse Rectifier Neural Networks," AISTATS 2011.** (확인한 사본: [PMLR](https://proceedings.mlr.press/v15/glorot11a.html))
-
-> "rectifying neurons ... yield equal or better performance than hyperbolic tangent networks in spite of the hard non-linearity and non-differentiability at zero, creating sparse representations with true zeros" (p.315, 초록)
-
-→ ReLU는 0에서 꺾여 미분이 없는데도 Tanh보다 낫거나 같다는 보고다. 이 논문 Table 1(p.320, 3층, 사전 학습 없음)의 MNIST 테스트 오류는 ReLU 1.43%, Tanh 1.57%, Softplus 1.77%였다. 이 과제 1 epoch 실험도 순서가 같았다(ReLU 93.94% > Tanh 92.10%). 0에서 미분이 없는 문제는 이 과제에서 x = 0일 때 미분을 0으로 정해 처리하고, 기울기 검증에서는 0 근처 입력을 피한다([검증 리포트](verification_report.md)).
-
-**A. L. Maas, A. Y. Hannun, A. Y. Ng, "Rectifier Nonlinearities Improve Neural Network Acoustic Models," ICML 2013 Workshop.** (확인한 사본: [Stanford 저자 사본](https://ai.stanford.edu/~amaas/papers/relu_hybrid_icml2013_final.pdf))
-
-> "The leaky rectified linear function (LReL) has a non-zero gradient over its entire domain, unlike the standard ReL function." (p.2)
-
-→ 논문의 식 (3)이 음수 쪽에 0.01을 곱하는 형태다. 이 과제 `LeakyReLU(slope=0.01)`의 기본값이 여기서 왔다.
-
-**D.-A. Clevert, T. Unterthiner, S. Hochreiter, "Fast and Accurate Deep Network Learning by Exponential Linear Units (ELUs)," ICLR 2016.** (확인한 사본: [arXiv 1511.07289](https://arxiv.org/abs/1511.07289))
-
-> "In contrast to ReLUs, ELUs have negative values which allows them to push mean unit activations closer to zero like batch normalization but with lower computational complexity." (p.1, 초록)
-
-→ [활성화 함수 표](#활성화-함수의-모양과-쓰임)의 ELU 설명("출력 평균이 0에 가까워진다")의 출처다.
-
-### 합성곱 없이 MNIST를 가장 잘 푼 모델
-
-이 과제처럼 **합성곱(conv) 없이 완전연결층(FC)만 쌓은 모델**로 MNIST를 얼마나 잘 풀 수 있는지는 논문에서 두 가지 조건으로 나눠 비교한다.
-
-1. **학습 이미지를 변형해서 늘리는 것(데이터 증강)을 허용할 때**: 손글씨를 조금씩 돌리고, 늘리고, 휘게 만든 이미지를 계속 새로 만들어 학습한다.
-2. **"순서를 섞어도 같은(permutation-invariant)" 조건**: 픽셀 784개의 순서를 아무렇게나 섞어도 똑같이 학습할 수 있는 방법만 쓴다. 이미지라는 사실(옆 픽셀끼리 가깝다는 정보)을 전혀 쓰지 않는다는 뜻이고, 그래서 이미지를 돌리거나 휘게 하는 증강도 쓰지 않는다. 이 과제의 모델은 이 조건에 해당한다.
-
-| 조건 | 논문 | 모델 | 테스트 오류율 |
-|---|---|---|---|
-| 증강 허용 | Cireşan 외 2010, *Deep Big Simple Neural Nets Excel on Handwritten Digit Recognition* | FC 6층 2500-2000-1500-1000-500-10, 파라미터 1,211만 개 | **0.35%** (10,000장 중 35장) |
-| 순서 무관, 사전 학습 없음 | Srivastava 외 2014, *Dropout* (Table 2) | FC 2층 8192-8192 (ReLU) + Dropout + max-norm | 0.95% |
-| 순서 무관, 사전 학습 사용 | Srivastava 외 2014 (Table 2) | DBM 사전 학습 500-500-2000 + Dropout 미세 조정 | 0.79% |
-| 순서 무관, Ladder Network | Pezeshki 외 2016, *Deconstructing the Ladder Network Architecture* | FC 기반 Ladder Network (잡음을 넣고 되살리는 보조 목표를 함께 학습) | 0.57% |
-| (참고) 이 과제 | `src/train_mnist.py` | FC 784-256-128-10, Adam, **1 epoch** | 3.36% (정확도 96.64%) |
-
-**Cireşan 외 2010의 방법** (0.35%): 특별한 기법 없이 "크게, 깊게, 오래" 학습했다.
-- 층마다 뉴런을 수천 개씩 넣은 FC 6층(활성화는 tanh), 합성곱도 사전 학습도 쓰지 않았다.
-- 매 epoch마다 학습 이미지 60,000장 전체를 새로 변형했다. 회전(숫자 1과 7은 ±7.5°, 나머지는 ±15°), 크기 조절(±15~20%), 가로 기울이기, 탄성 변형(종이를 살짝 구기듯 휘게 하기)을 섞었다. 모델은 같은 그림을 두 번 보지 않으니 외우기 어렵다.
-- 일반 경사하강법(모멘텀 없음)으로 학습률을 10⁻³에서 10⁻⁶까지 줄여 가며, GPU(GTX 280)로 114시간 학습했다.
-- 같은 논문의 더 작은 모델(1000-500-10, 파라미터 134만 개)도 0.49%였다. 층과 뉴런을 늘릴수록 0.49 → 0.46 → 0.41 → 0.35%로 내려갔다.
-
-**순서 무관 조건의 기록** (0.95% → 0.57%): 이미지 정보를 못 쓰니 **과적합을 어떻게 막느냐**가 핵심이 된다. Srivastava 외 2014의 Table 2를 보면, 기법을 하나씩 더할 때마다 오류율이 내려간다.
-
-| 단계 | 오류율 |
-|---|---|
-| 일반 신경망 (Simard 외 2003, 800개 2층) | 1.60% |
-| + Dropout (logistic, 1024개 3층) | 1.35% |
-| 활성화를 ReLU로 | 1.25% |
-| + max-norm 제약 (뉴런마다 들어오는 가중치 길이를 c 이하로 제한) | 1.06% |
-| 모델을 키움 (8192개 2층, 파라미터 6,500만 개 이상) | 0.95% |
-
-> "Training a network of this size to give good generalization error is very hard with standard regularization methods and early stopping." (Srivastava 외 2014, p.1937, 6.1.1절)
-
-→ 논문은 6,500만 개짜리 모델을 60,000장으로 학습하면 보통의 규제와 조기 종료로는 과적합을 막기 매우 어렵지만, Dropout을 쓰면 조기 종료 없이도 된다고 설명한다.
-
-**이 과제와의 차이**: 우리 모델(오류율 3.36%)은 파라미터 23만 개로 1 epoch(약 17초)만 학습했다. Cireşan 외 2010의 모델은 파라미터가 약 51배(1,211만 개)이고 GPU로 114시간 학습했다. Srivastava 외 2014의 8192개 2층 모델은 약 280배(6,500만 개 이상)이고, Hinton 외 2012는 3,000 epoch를 학습했다. 이 과제의 프레임워크로 오류율을 더 낮추려면 위 표의 순서대로 하면 된다: 학습을 오래 하기 → Dropout 추가 → 모델 키우기 → (순서 무관 조건을 버린다면) 이미지 변형으로 데이터 늘리기.
-
-### Dropout
+**이 방법은 어디서 왔나** (원 논문에서: Hinton 외 2012, Srivastava 외 2014)
 
 **처음 제안한 논문**: G. E. Hinton 외 2012, *Improving neural networks by preventing co-adaptation of feature detectors*. 정리된 논문: N. Srivastava 외 2014, *Dropout: A Simple Way to Prevent Neural Networks from Overfitting* (JMLR).
 
@@ -830,7 +858,7 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 
 **논문의 MNIST 결과**:
 - Hinton 외 2012: 그때까지 일반 신경망의 최고 기록 160개 오답 → 은닉층 Dropout 50%로 약 130개 → 입력 픽셀도 20% 끄면 약 110개 (테스트 10,000장 중).
-- Srivastava 외 2014: 위 표처럼 1.60% → 1.35%(Dropout) → 0.95%(Dropout + ReLU + max-norm + 큰 모델).
+- Srivastava 외 2014: [아래 표](#합성곱-없이-mnist를-가장-잘-푼-모델)처럼 1.60% → 1.35%(Dropout) → 0.95%(Dropout + ReLU + max-norm + 큰 모델).
 
 **논문과 이 과제 코드의 차이** (`src/nn/layers.py`의 `Dropout`):
 
@@ -848,7 +876,9 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 
 **이 과제 결과와 연결**: 보너스 실험에서 Dropout 0.5는 테스트 정확도를 90.59% → 91.41%로 올리고, 학습-테스트 차이를 9.4%p → 8.6%p로 줄였다([실험 리포트](experiment_report.md#보너스-1-dropout과-l2-정규화)). 학습 데이터가 1,000장뿐이라 논문만큼 큰 효과는 아니었지만 방향은 같다.
 
-### L2 규제 (Weight Decay)
+#### 원 논문에서: L2 규제 (Weight Decay)
+
+**이 방법은 어디서 왔나** (원 논문에서: Krogh & Hertz 1992, Loshchilov & Hutter 2019)
 
 **대표 논문**: A. Krogh, J. A. Hertz 1992, *A Simple Weight Decay Can Improve Generalization* (NIPS 4). Adam과의 관계: I. Loshchilov, F. Hutter 2019, *Decoupled Weight Decay Regularization* (ICLR, AdamW).
 
@@ -887,105 +917,107 @@ L2만으로는 효과가 가장 작았고, Dropout과 함께 쓸 때 더 좋아�
 - 보너스 실험에서 Adam + L2(1e-3)은 90.59% → 90.90%로 효과가 작았다. 위 이유와 같은 현상이다.
 - 이 과제는 L2를 **가중치 행렬에만** 걸고 편향에는 걸지 않는다(`src/optim/optimizers.py`의 `_grad`, 2차원 이상만). 편향은 모델의 복잡도(입력에 얼마나 민감한가)에 거의 영향을 주지 않기 때문에 흔히 이렇게 한다. PyTorch는 기본으로 편향에도 걸어서 결과가 달라진다([실제 프레임워크와 비교](#실제-프레임워크pytorch와-비교)).
 
-### 원문을 확인하지 못한 문헌
+L1 벌점의 원전인 Tibshirani 1996(Lasso)은 원문을 받지 못해 요약만 [원문을 확인하지 못한 문헌](#원문을-확인하지-못한-문헌)에 적었다.
 
-인용 없이 요약만 적었다.
+#### 합성곱 없이 MNIST를 가장 잘 푼 모델
 
-- S. Linnainmaa, 석사 논문(헬싱키 대학), 1970; B. Speelpenning, 박사 논문(일리노이 대학), 1980; R. E. Wengert, "A simple automatic derivative evaluation program," Communications of the ACM 7, 1964. — 역방향·전진 모드 자동 미분의 시작. 무료 원문을 찾지 못해 Baydin 외 2018의 3.3절로만 확인했다.
-- A. Griewank, A. Walther, *Evaluating Derivatives*, 2nd ed., SIAM, 2008. — 자동 미분 교과서. Baydin 외 2018이 표기법을 따른 책이다. 원문 확인 못 함.
-- B. T. Polyak, "Some methods of speeding up the convergence of iteration methods," USSR Computational Mathematics and Mathematical Physics 4(5), 1964. — Momentum의 원전. Sutskever 외 2013(ICML, p.2, 2절)이 "The momentum method (Polyak, 1964) ... accumulates a velocity vector in directions of persistent reduction in the objective"라고 설명하는 것으로만 확인했다.
-- R. Tibshirani, "Regression Shrinkage and Selection via the Lasso," JRSS-B 58(1), 1996. — L1 벌점(가중치 절댓값 합)을 붙여 일부 계수를 정확히 0으로 만드는 방법. 이 과제 L1 실험에서 가중치가 정확히 0으로 모이는 현상과 같은 원리다. 무료 원문을 받지 못했다.
-- T. Tieleman, G. Hinton, RMSProp(Coursera 강의 6e, 2012). — 논문이 아니라 강의 슬라이드다. Adam 논문 1절이 RMSProp을 Adam의 두 뿌리 중 하나로 든다.
+이 과제처럼 **합성곱(conv) 없이 완전연결층(FC)만 쌓은 모델**로 MNIST를 얼마나 잘 풀 수 있는지는 논문에서 두 가지 조건으로 나눠 비교한다.
 
-### 자동 미분과 딥러닝 프레임워크 계보: 이 과제의 방법은 어디쯤인가
+1. **학습 이미지를 변형해서 늘리는 것(데이터 증강)을 허용할 때**: 손글씨를 조금씩 돌리고, 늘리고, 휘게 만든 이미지를 계속 새로 만들어 학습한다.
+2. **"순서를 섞어도 같은(permutation-invariant)" 조건**: 픽셀 784개의 순서를 아무렇게나 섞어도 똑같이 학습할 수 있는 방법만 쓴다. 이미지라는 사실(옆 픽셀끼리 가깝다는 정보)을 전혀 쓰지 않는다는 뜻이고, 그래서 이미지를 돌리거나 휘게 하는 증강도 쓰지 않는다. 이 과제의 모델은 이 조건에 해당한다.
 
-> **이 절에서 알 수 있는 것**: "컴퓨터가 미분을 대신 구하게 하는 문제"를 예전에는 어떻게 풀었고, 이 과제가 만든 엔진(NumPy 동적 그래프 + 역방향 자동 미분)이 60년 흐름의 어디에 있는지.
+| 조건 | 논문 | 모델 | 테스트 오류율 |
+|---|---|---|---|
+| 증강 허용 | Cireşan 외 2010, *Deep Big Simple Neural Nets Excel on Handwritten Digit Recognition* | FC 6층 2500-2000-1500-1000-500-10, 파라미터 1,211만 개 | **0.35%** (10,000장 중 35장) |
+| 순서 무관, 사전 학습 없음 | Srivastava 외 2014, *Dropout* (Table 2) | FC 2층 8192-8192 (ReLU) + Dropout + max-norm | 0.95% |
+| 순서 무관, 사전 학습 사용 | Srivastava 외 2014 (Table 2) | DBM 사전 학습 500-500-2000 + Dropout 미세 조정 | 0.79% |
+| 순서 무관, Ladder Network | Pezeshki 외 2016, *Deconstructing the Ladder Network Architecture* | FC 기반 Ladder Network (잡음을 넣고 되살리는 보조 목표를 함께 학습) | 0.57% |
+| (참고) 이 과제 | `src/train_mnist.py` | FC 784-256-128-10, Adam, **1 epoch** | 3.36% (정확도 96.64%) |
 
-![자동 미분과 딥러닝 프레임워크 계보](figures/lineage_autodiff.png)
+**Cireşan 외 2010의 방법** (0.35%): 특별한 기법 없이 "크게, 깊게, 오래" 학습했다.
+- 층마다 뉴런을 수천 개씩 넣은 FC 6층(활성화는 tanh), 합성곱도 사전 학습도 쓰지 않았다.
+- 매 epoch마다 학습 이미지 60,000장 전체를 새로 변형했다. 회전(숫자 1과 7은 ±7.5°, 나머지는 ±15°), 크기 조절(±15\~20%), 가로 기울이기, 탄성 변형(종이를 살짝 구기듯 휘게 하기)을 섞었다. 모델은 같은 그림을 두 번 보지 않으니 외우기 어렵다.
+- 일반 경사하강법(모멘텀 없음)으로 학습률을 10⁻³에서 10⁻⁶까지 줄여 가며, GPU(GTX 280)로 114시간 학습했다.
+- 같은 논문의 더 작은 모델(1000-500-10, 파라미터 134만 개)도 0.49%였다. 층과 뉴런을 늘릴수록 0.49 → 0.46 → 0.41 → 0.35%로 내려갔다.
 
-*그림: 가로축은 발표 연도(2005년 이후는 1년을 3배 너비로 그림). 상자가 겹치지 않게 가로 위치를 몇 년씩 옮긴 것이 있으니, 정확한 연도는 상자 안 숫자를 본다. 수치 미분·기호 미분은 한 사람의 발명이 아니라서 연도를 적지 않았다. 빨간 테두리 + 굵은 글씨가 이 과제가 쓰는 기술이다. 실선 화살표는 앞 방법을 직접 고치거나 넓힌 관계, 점선은 아이디어를 물려받은 관계다. 대표 연결만 골랐다. 연도는 위 관련 논문의 원문과 Baydin 외 2018 서베이 3.3절로 확인했다. 그림은 `uv run python src/draw_lineage.py`로 다시 만든다.*
+**순서 무관 조건의 기록** (0.95% → 0.57%): 이미지 정보를 못 쓰니 **과적합을 어떻게 막느냐**가 핵심이 된다. Srivastava 외 2014의 Table 2를 보면, 기법을 하나씩 더할 때마다 오류율이 내려간다.
 
-**갈래별로 무엇이 바뀌었나**
+| 단계 | 오류율 |
+|---|---|
+| 일반 신경망 (Simard 외 2003, 800개 2층) | 1.60% |
+| + Dropout (logistic, 1024개 3층) | 1.35% |
+| 활성화를 ReLU로 | 1.25% |
+| + max-norm 제약 (뉴런마다 들어오는 가중치 길이를 c 이하로 제한) | 1.06% |
+| 모델을 키움 (8192개 2층, 파라미터 6,500만 개 이상) | 0.95% |
 
-| 갈래 | 방법 | 미분을 어떻게 얻나 | 한계 | 이 과제와의 관계 |
-|---|---|---|---|---|
-| 수치 미분 | 정의 그대로 (f(x + h) − f(x − h)) / 2h | 함수를 두 번 계산해 기울기를 근사 | 파라미터 하나마다 순전파 2번. MNIST 모델(235,146개)이면 한 걸음에 47만 번. h가 크면 근사 오차, 작으면 반올림 오차 | **정답지로만 사용** (`gradcheck.py`, ε = 1e-5) |
-| 기호 미분 | 수식 자체를 미분 규칙으로 바꿔 쓴다 | 정확한 식 | 식이 계속 부풀어 오르고(expression swell), if·for 같은 프로그램 흐름을 다루기 어렵다 | 쓰지 않음. Theano가 그래프 수준에서 이 방식을 썼다 |
-| 자동 미분 (역방향 모드) | 연산마다 국소 미분만 알고, 계산 순서를 거꾸로 따라가며 연쇄 법칙으로 곱한다 | 정확한 값, 순전파 1번 + 역전파 1번 | 중간값을 모두 기억해야 해서 메모리를 쓴다 | **엔진의 핵심** (`backward()`, 위상 정렬) |
-| 신경망 역전파 (1986) | 역방향 모드를 "손실 → 가중치"에 적용 | 층마다 ∂E/∂w = ∂E/∂x · y | 층별 공식을 손으로 유도해야 했다 | **학습에 사용** |
-| 정적 그래프 (Theano, TensorFlow 1) | 그래프를 먼저 정의하고 컴파일한 뒤 데이터를 흘린다(define-and-run) | 그래프 전체를 보고 최적화 | 디버깅이 어렵고, 입력마다 구조가 바뀌는 모델을 쓰기 어렵다 | 쓰지 않음 |
-| 동적 그래프 (Chainer, autograd, PyTorch) | 보통 Python 코드를 실행하면 그 순간 그래프가 생긴다(define-by-run) | 연산자 오버로딩으로 노드를 기록 | Python 오버헤드. PyTorch는 C++ 엔진과 GPU로 해결 | **이 과제와 같은 방식** |
-| 추적 + 컴파일 (JAX, torch.compile) | 함수를 한 번 실행해 연산 목록을 뽑고(추적) XLA 같은 컴파일러로 합친다 | 동적 그래프의 편의 + 정적 그래프의 속도 | 순수 함수 제약, 컴파일 시간 | 쓰지 않음 (후속 방향) |
+> "Training a network of this size to give good generalization error is very hard with standard regularization methods and early stopping." (Srivastava 외 2014, p.1937, 6.1.1절)
 
-Chainer 논문(Tokui 외 2015, p.4)은 이 차이를 이렇게 정리했다.
+→ 논문은 6,500만 개짜리 모델을 60,000장으로 학습하면 보통의 규제와 조기 종료로는 과적합을 막기 매우 어렵지만, Dropout을 쓰면 조기 종료 없이도 된다고 설명한다.
 
-> "the computational graph is implicitly memorized when the forward computation for the training data set takes place ... This new approach is called Define-by-Run." (Tokui 외 2015, p.4, 3절)
+**이 과제와의 차이**: 우리 모델(오류율 3.36%)은 파라미터 23만 개로 1 epoch(약 17초)만 학습했다. Cireşan 외 2010의 모델은 파라미터가 약 51배(1,211만 개)이고 GPU로 114시간 학습했다. Srivastava 외 2014의 8192개 2층 모델은 약 280배(6,500만 개 이상)이고, Hinton 외 2012는 3,000 epoch를 학습했다. 이 과제의 프레임워크로 오류율을 더 낮추려면 위 표의 순서대로 하면 된다: 학습을 오래 하기 → Dropout 추가 → 모델 키우기 → (순서 무관 조건을 버린다면) 이미지 변형으로 데이터 늘리기.
 
-이 과제의 `Tensor._make`가 하는 일이 정확히 "순전파를 하면서 그래프를 기억하는" 것이다. 정적 그래프 쪽은 TensorFlow 백서(Abadi 외 2016, p.2, 2절)가 "A TensorFlow computation is described by a directed graph"라고 설명하듯, 그래프를 먼저 만든 뒤 실행한다.
+### 보너스 2. 다양한 활성화 함수 구현
 
-**이 과제 결과와 연결** (숫자는 [`logs/compare_pytorch.log`](logs/compare_pytorch.log), [`logs/gradient_check.log`](logs/gradient_check.log)):
+- [x] Tanh, LeakyReLU, ELU 활성화 함수와 역전파 로직을 구현한다. → `src/core/tensor.py`의 `tanh`, `leaky_relu`, `elu`, `src/nn/layers.py`의 레이어
+- [x] 모든 활성화의 역전파를 수치 미분으로 검증한다. → `gradient_check.py`
 
-| 확인한 것 | 이 과제 숫자 | 뜻 |
-|---|---|---|
-| 역방향 자동 미분이 맞는가 | 수치 미분과 43개 항목 비교, 최대 상대 오차 7.7e-11 | 1970~1986년에 나온 방법을 정확히 구현했다 |
-| 동적 그래프 방식이 PyTorch와 같은가 | 같은 가중치·입력에서 기울기 차이 1.0e-17 ~ 4.9e-17 | 2015~2017년의 define-by-run과 같은 계산 |
-| 어디가 다른가 | MNIST 1 epoch 3.1초 vs PyTorch 2.1초(스레드 1개) | 원리는 같고, 차이는 C++·GPU·메모리 관리 같은 공학 |
+![활성화 함수 비교](figures/bonus_activations.png)
 
-이 과제는 계보에서 **동적 그래프(2015~2017) 갈래의 가장 단순한 형태**에 있다. PyTorch 논문이 말한 "연산자 오버로딩으로 실행할 때마다 그래프를 만든다"를 NumPy 위에 그대로 만든 것이다. 정적 그래프의 컴파일 최적화, JAX의 추적 + 컴파일, GPU 실행은 하지 않는다.
+MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
+- ReLU 93.94%, LeakyReLU 93.91%, ELU 92.48%, Tanh 92.10%
+- Sigmoid는 75.97%로 크게 뒤졌다. 미분이 최대 0.25라 층을 지날 때마다 기울기가 줄기 때문이다(기울기 소실).
 
-**후속·현대 방법과 정직한 한계**
+#### 활성화 함수의 모양과 쓰임
 
-| 이 과제 엔진의 한계 | 이를 푸는 현대 방법 | 대표 도구 |
-|---|---|---|
-| 연산마다 새 NumPy 배열을 만들고 Python에서 하나씩 실행 | 연산을 합쳐 한 번에 실행하는 컴파일 | `torch.compile`, JAX `jit` (XLA) |
-| CPU만 | GPU·TPU 실행 | PyTorch CUDA/MPS, JAX |
-| 중간 노드까지 모든 `.grad`를 저장, 그래프를 지우지 않음 | 잎 노드만 기울기 저장, backward 뒤 그래프 해제, 필요한 곳만 다시 계산(체크포인팅) | PyTorch 기본 동작, `torch.utils.checkpoint` |
-| 2차 미분(기울기의 기울기) 없음 | backward 자체를 다시 그래프로 기록 | PyTorch `create_graph=True`, JAX `grad(grad(f))` |
+![활성화 함수의 모양과 미분](figures/activations.png)
 
-한계도 있다. 위 표의 현대 도구는 이 과제에서 직접 돌려 비교하지 않았다(PyTorch만 CPU에서 비교). 계보 그림의 연결선은 논문이 서로 인용하거나 같은 저자가 이어서 만든 관계 가운데 대표적인 것만 골랐고, 모든 영향 관계를 그린 것은 아니다.
+실선이 함수, 점선이 미분이다. 미분은 손으로 쓴 식이 아니라 이 프레임워크의 `backward()`로 구한 값이다(`uv run python src/draw_activations.py`).
 
-### 초기화 기법 계보: 이 과제의 방법은 어디쯤인가
+**왜 활성화 함수가 필요한가**: 활성화 없이 FC만 쌓으면 아무리 깊어도 결국 FC 하나와 같다. 예를 들어 y = 2x를 하고 다시 3배 하면 y = 6x로, 한 번 곱한 것과 같다. 활성화 함수가 중간중간 "꺾어" 줘야 XOR처럼 직선 하나로 나눌 수 없는 문제를 풀 수 있다.
 
-> **이 절에서 알 수 있는 것**: "가중치를 처음에 어떤 값으로 둘까"라는 문제를 예전에는 어떻게 풀었고, 이 과제가 비교한 Zero / Random / Xavier / He가 그 흐름의 어디에 있는지.
+**미분 모양이 학습 속도를 정한다**: 역전파에서 기울기는 층을 지날 때마다 활성화의 미분이 곱해진다. Sigmoid의 미분은 최대 0.25라서, 10층을 지나면 많아야 0.25¹⁰ ≈ 0.000001배(100만분의 1)로 줄어든다. 이것이 기울기 소실이고, 이 과제 MNIST 실험에서 Sigmoid만 75.97%로 크게 뒤진 이유다. ReLU 계열은 양수 쪽 미분이 정확히 1이라 몇 층을 지나도 줄지 않는다.
 
-![가중치 초기화 기법 계보](figures/lineage_init.png)
+| 함수 | 식 | 출력 범위 | 장점 | 단점 | 주로 쓰는 곳 |
+|---|---|---|---|---|---|
+| **Sigmoid** | 1 / (1 + e⁻ˣ) | 0 \~ 1 | 출력을 바로 **확률**로 읽을 수 있다 | 미분 최대 0.25 → 깊으면 기울기 소실. 출력이 늘 양수라 다음 층 기울기 부호가 한쪽으로 쏠린다 | **이진 분류의 출력층**(이 과제 XOR), 여러 정답이 동시에 가능한 다중 레이블 출력, LSTM·GRU의 게이트(0 = 닫힘, 1 = 열림) |
+| **Tanh** | (eˣ − e⁻ˣ) / (eˣ + e⁻ˣ) | −1 \~ 1 | **0을 중심**으로 양·음이 고르게 나와 Sigmoid보다 학습이 잘 된다. 미분 최대 1 | 양 끝(x > 3 또는 x < −3)에서는 여전히 미분이 0에 가까워 소실 | **RNN·LSTM의 은닉 상태**, −1 \~ 1 범위의 값을 내야 하는 출력(예: 생성 모델이 만든 이미지 픽셀) |
+| **ReLU** | max(0, x) | 0 \~ ∞ | 계산이 가장 싸고, 양수 쪽 미분이 1이라 **깊은 신경망도 잘 학습**된다. 음수는 0이 되어 활성이 희소해진다 | 입력이 계속 음수인 뉴런은 미분도 0이라 영영 다시 안 켜질 수 있다(**죽은 ReLU**) | **은닉층의 기본값**: MLP, CNN 등 대부분의 심층 신경망. He 초기화와 짝 |
+| **LeakyReLU** | x (x > 0), 0.01x (x ≤ 0) | −∞ \~ ∞ | 음수 쪽에도 작은 기울기(0.01)가 남아 **죽은 ReLU를 막는다** | 음수 쪽 기울기(0.01)를 정해야 한다. 대부분의 문제에서 ReLU와 차이가 작다 | 죽은 뉴런이 많이 생길 때, 학습이 불안정한 모델(예: GAN의 판별자) |
+| **ELU** | x (x > 0), α(eˣ − 1) (x ≤ 0) | −α \~ ∞ | 음수 쪽이 매끄럽게 −α로 수렴해 출력 평균이 0에 가까워지고, 미분이 끊기지 않는다 | exp 계산이 있어 ReLU보다 느리다 | ReLU 대신 더 빠른 수렴을 노릴 때(Clevert 외 2016은 CIFAR 등에서 ReLU보다 빨리 수렴한다고 보고) |
+| **Softmax** | eᶻⁱ / Σⱼ eᶻʲ | 각 0 \~ 1, 합 1 | 점수 여러 개를 **합이 1인 확률**로 바꾼다. 큰 점수를 더 크게 강조한다 | 은닉층에는 쓰지 않는다(출력끼리 서로 묶여 있음). 큰 값에서 넘치므로 최댓값을 빼고 계산해야 한다 | **다중 분류의 출력층**(이 과제 MNIST 10개 숫자), 어텐션 가중치 |
 
-*그림: 위 네 줄은 발표 연도 순서(2005년 이후는 1년을 3배 너비로 그림), 맨 아래 줄은 이 과제가 비교한 4종이다(가로 위치는 연결선을 보이려고 둔 것이고 연도와 상관없다). 빨간 테두리 + 굵은 글씨가 이 과제가 쓰거나 비교한 기법이다. "2006~ 비지도 층별 사전 학습"은 Glorot & Bengio 2010 초록과 Saxe 외 2014가 비교 대상으로 언급한 흐름이고, 그 원 논문은 확인하지 못했다. 그림은 `uv run python src/draw_lineage.py`로 다시 만든다.*
+**이 과제 실험 결과와 연결** (MNIST 784 → 256 → 256 → 10, SGD 1 epoch, [로그](logs/experiment_bonus.log)):
+- ReLU 93.94% ≈ LeakyReLU 93.91%: 1 epoch 동안 죽은 뉴런이 문제가 될 만큼 생기지 않아 차이가 거의 없었다.
+- ELU 92.48%, Tanh 92.10%: 은닉층에서 잘 동작하지만 이 설정에서는 ReLU보다 조금 낮았다.
+- Sigmoid 75.97%: 100번째 걸음의 loss가 2.245로, 처음(무작위 추측 ≈ ln 10 = 2.30)과 거의 같았다. 기울기 소실로 학습이 늦게 시작했다.
 
-**갈래별로 무엇이 바뀌었나**
+정리하면, **은닉층은 ReLU(문제가 있으면 LeakyReLU, ELU), 출력층은 문제 종류에 맞춰** 고른다: 이진 분류는 Sigmoid, 다중 분류는 Softmax, 값 예측(회귀)은 활성화 없이 그대로.
 
-1. **대칭 깨기 (1986)**: Rumelhart 외 1986은 "작은 무작위 값"이면 충분하다고 했다(그림 1의 실험은 −0.3 ~ 0.3 균등분포). 얼마나 작아야 하는지는 정하지 않았다. 이 과제의 **Zero Init**은 이 조건을 어긴 경우라서, XOR loss가 0.6931에서 움직이지 않았다.
-2. **입력 개수로 크기 맞추기 (1998)**: LeCun 외 1998은 표준편차를 1/√n_in으로 하라고 했다. 입력이 많으면 더해지는 값이 많으니 하나하나를 작게 하자는 생각이다. 이 과제의 **Random Init N(0, 1)**은 입력 수를 무시해서, 784 → 256 층에서 신호가 커지고 MNIST 첫 배치 loss가 1600까지 튀었다.
-3. **층별 사전 학습 (2006~)**: 깊은 신경망을 무작위 초기화로 학습하기 어려워서, 한 층씩 비지도로 먼저 학습한 값을 초깃값으로 썼다. Glorot & Bengio 2010의 동기가 "왜 그냥 무작위 초기화는 안 되나"였다.
-4. **분산 유지 공식 (2010, 2015)**: Glorot & Bengio 2010은 순전파와 역전파 모두에서 분산이 1배로 유지되는 조건을 풀어 **Xavier**(Var = 2/(n_in + n_out))를 냈다. He 외 2015는 ReLU가 절반을 지운다는 점을 넣어 **He**(Var = 2/n_in)로 고쳤다. 이 과제의 기본값이다.
-5. **다른 길 (2014~2019)**: 크기만 맞추는 대신 직교 행렬로 시작하거나(Saxe 외 2014, LSUV 2016), 층마다 출력을 정규화해 초기화에 덜 민감하게 만들거나(Batch Normalization 2015), 잔차 연결 구조에 맞춰 크기를 다시 정했다(Fixup 2019).
+#### 원 논문에서: 활성화 함수
 
-**논문이 보고한 숫자** (원 논문의 표·본문에서 확인한 값)
+**이 함수들은 어디서 왔나** (원 논문에서: Nair & Hinton 2010, Glorot 외 2011, Maas 외 2013, Clevert 외 2016)
 
-| 논문 | 조건 | 결과 |
-|---|---|---|
-| Glorot & Bengio 2010, Table 1 (p.255) | MNIST, 은닉층 5개, Tanh | 표준 초기화 1.76% → Xavier 1.64% (테스트 오류). Sigmoid + 표준 초기화는 2.21% |
-| He 외 2015, 2.2절 (p.5~6) | ImageNet, ReLU 14층 모델 | Xavier 33.90 / 13.44, He 33.82 / 13.34 (top-1 / top-5 오류 %). "뚜렷한 우열 없음" |
-| He 외 2015, 그림 3 (p.5) | ImageNet, ReLU 30층 모델 | He는 수렴, Xavier는 "completely stalls"(기울기가 사라져 학습이 멈춤) |
-| Ioffe & Szegedy 2015 (BN), 초록 | ImageNet | "less careful about initialization": 정규화가 있으면 초기화에 덜 민감 |
-| Zhang 외 2019 (Fixup), 초록 | 잔차 신경망 | 정규화 없이 10,000층까지 안정적으로 학습 |
-| (참고) 이 과제 실험 C | MNIST 784 → 256 → 256 → 10, SGD 1 epoch | Zero 11.3%, Random 60.0%, Xavier 93.3%, He 93.9% (정확도) |
-| (참고) 이 과제 실험 D | 784 → 256 × 10층, 학습 전 | 10층 활성값 표준편차 Random 2.73e+10, Xavier 0.0174, He 0.454 |
+**V. Nair, G. E. Hinton, "Rectified Linear Units Improve Restricted Boltzmann Machines," ICML 2010.** (확인한 사본: [Hinton 교수 홈페이지](https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf))
 
-**이 과제 결과와 연결** ([`logs/experiment_init.log`](logs/experiment_init.log)):
-- He 외 2015의 결론 "얕으면 Xavier와 He가 비슷하고, 깊으면 Xavier가 멈춘다"가 이 과제에서도 그대로 나왔다. 3층 MNIST에서는 Xavier 93.3%, He 93.9%로 비슷했고, 10층에서는 Xavier 신호가 층마다 약 0.75배로 줄어 10층에서 0.0174가 됐다(He는 0.454로 유지).
-- Glorot & Bengio 2010의 Table 1에서 표준 초기화와 Xavier의 차이는 0.12%p(1.76 → 1.64%)로 작았다. 반면 이 과제의 Random N(0, 1)은 "표준" 초기화보다 훨씬 커서(분산 1 vs 1/(3n)) 차이가 33%p(60.0% vs 93.3%)로 컸다. 초기화 크기가 조금 틀리면 느려지고, 크게 틀리면 학습이 망가진다는 뜻이다.
-- 이 과제는 계보에서 **2015년 He 초기화**까지를 직접 구현하고 그 앞 단계(Zero, Random, Xavier)와 비교한 위치다.
+> "Unlike binary units, rectified linear units preserve information about relative intensities as information travels through multiple layers of feature detectors." (p.1, 초록)
 
-**후속·현대 방법과 정직한 한계**
+**X. Glorot, A. Bordes, Y. Bengio, "Deep Sparse Rectifier Neural Networks," AISTATS 2011.** (확인한 사본: [PMLR](https://proceedings.mlr.press/v15/glorot11a.html))
 
-| 이 과제 초기화의 한계 | 이를 푸는 현대 방법 | 대표 예 |
-|---|---|---|
-| He 공식은 학습 **시작** 때만 분산을 맞춘다. 학습 중 분포가 바뀌는 것은 막지 못한다 | 층마다 출력을 정규화 | Batch Normalization(2015), Transformer의 Layer Normalization |
-| 공식이 "층이 일렬로 쌓인" 구조를 가정한다. 잔차 연결이 있으면 신호가 층마다 더해져 커진다 | 잔차 구조에 맞춘 크기 조정 | Fixup(2019) |
-| 분포 가정(입력 독립, 평균 0)이 실제 데이터와 다를 수 있다 | 실제 데이터를 한 번 흘려 층마다 분산을 1로 맞춤 | LSUV(2016) |
+> "rectifying neurons ... yield equal or better performance than hyperbolic tangent networks in spite of the hard non-linearity and non-differentiability at zero, creating sparse representations with true zeros" (p.315, 초록)
 
-한계도 있다. 이 과제에서 가장 깊은 모델은 실험 D의 선형 층 11개(784 → 256 × 10층 → 10)라, He 외 2015의 30층 "멈춤"이나 Fixup의 10,000층 같은 상황은 재현하지 않았다. Batch Normalization, LSUV, Fixup은 구현하거나 실험하지 않았고, 위 표의 효과는 논문이 보고한 것이다.
+→ ReLU는 0에서 꺾여 미분이 없는데도 Tanh보다 낫거나 같다는 보고다. 이 논문 Table 1(p.320, 3층, 사전 학습 없음)의 MNIST 테스트 오류는 ReLU 1.43%, Tanh 1.57%, Softplus 1.77%였다. 이 과제 1 epoch 실험도 순서가 같았다(ReLU 93.94% > Tanh 92.10%). 0에서 미분이 없는 문제는 이 과제에서 x = 0일 때 미분을 0으로 정해 처리하고, 기울기 검증에서는 0 근처 입력을 피한다([검증 리포트](verification_report.md)).
+
+**A. L. Maas, A. Y. Hannun, A. Y. Ng, "Rectifier Nonlinearities Improve Neural Network Acoustic Models," ICML 2013 Workshop.** (확인한 사본: [Stanford 저자 사본](https://ai.stanford.edu/~amaas/papers/relu_hybrid_icml2013_final.pdf))
+
+> "The leaky rectified linear function (LReL) has a non-zero gradient over its entire domain, unlike the standard ReL function." (p.2)
+
+→ 논문의 식 (3)이 음수 쪽에 0.01을 곱하는 형태다. 이 과제 `LeakyReLU(slope=0.01)`의 기본값이 여기서 왔다.
+
+**D.-A. Clevert, T. Unterthiner, S. Hochreiter, "Fast and Accurate Deep Network Learning by Exponential Linear Units (ELUs)," ICLR 2016.** (확인한 사본: [arXiv 1511.07289](https://arxiv.org/abs/1511.07289))
+
+> "In contrast to ReLUs, ELUs have negative values which allows them to push mean unit activations closer to zero like batch normalization but with lower computational complexity." (p.1, 초록)
+
+→ [활성화 함수 표](#활성화-함수의-모양과-쓰임)의 ELU 설명("출력 평균이 0에 가까워진다")의 출처다.
 
 ## 데이터셋
 
@@ -1024,6 +1056,43 @@ Chainer 논문(Tokui 외 2015, p.4)은 이 차이를 이렇게 정리했다.
 | **XOR의 "100 Epoch"**: 데이터가 4개뿐이라 epoch의 정의가 모호하다 | 1 epoch = 4개 전체로 한 번 갱신(full batch)으로 했다. 100 epoch = 갱신 100번 |
 | **Zero Init "Loss 감소 없음"의 판정** | 처음 loss와 50·100 epoch 뒤 loss를 비교해 출력한다. 실제 변화는 +3.2e-9로, 사실상 그대로다 |
 | **리포트 파일 이름**: 명세는 검증 리포트와 실험 리포트를 요구하지만 파일 이름은 정하지 않았다 | `verification_report.md`, `experiment_report.md`로 이름 붙여 맨 위 폴더에 두었다 |
+
+## 관련 논문
+
+각 원 논문의 발췌는 본문에서 그 방법을 처음 설명하는 곳("원 논문에서" 단락)에 있다. 아래 표는 그 목록과 위치다.
+
+원문 PDF를 내려받아 텍스트를 뽑은 뒤 본문의 인용문이 원문에 그대로 있는지 확인했다(줄바꿈 하이픈과 띄어쓰기만 정리). Rumelhart 외 1986은 스캔본이라 쪽 그림을 직접 읽어 확인했다. 쪽 번호는 학술지 쪽 번호가 있으면 그것을, arXiv 사본이면 PDF 쪽을 적었다. 원문을 구하지 못한 문헌은 인용 없이 요약만 적고 "못 함"으로 표시했다.
+
+| 방법 | 이 과제 코드 | 원 논문 | 원문 확인 | 발췌 위치 |
+|---|---|---|---|---|
+| 역방향 자동 미분 (계산 그래프 + 연쇄 법칙) | `src/core/tensor.py`, `src/core/autograd.py` | Linnainmaa 1970 (역방향 모드 첫 기술), Speelpenning 1980 (첫 자동 구현) | 못 함 (Baydin 외 2018 서베이로 확인) | [역전파](#원-논문에서-역전파) |
+| 자동 미분 개념 정리, 수치·기호 미분과 비교 | 위 전체, `src/core/gradcheck.py` | Baydin 외 2018 서베이 | 확인 | [계산 그래프](#원-논문에서-계산-그래프와-자동-미분) |
+| 역전파와 Momentum 갱신식 | `backward()`, `SGD(momentum=)` | Rumelhart, Hinton, Williams 1986 | 확인 (스캔본) | [역전파](#원-논문에서-역전파), [Momentum](#원-논문에서-momentum) |
+| 연산자 오버로딩으로 그래프 만들기 | `Tensor.__add__`, `__mul__`, `__matmul__` | Paszke 외 2019 (PyTorch) | 확인 | [계산 그래프](#원-논문에서-계산-그래프와-자동-미분) |
+| 수치 미분 기울기 검증 (중심 차분, 상대 오차) | `src/core/gradcheck.py`, `src/gradient_check.py` | Baydin 외 2018 (오차 분석), CS231n 강의 노트 | 확인 | [기울기 검증](#원-논문에서-기울기-검증) |
+| Random 초기화의 원래 목적 (대칭 깨기) | `init.random_normal`, 비교용 `init.zeros` | Rumelhart 외 1986 | 확인 (스캔본) | [대칭 깨기](#원-논문에서-대칭-깨기) |
+| 입력 개수로 크기 맞추기 (표준편차 1/√n_in) | (이 과제는 쓰지 않음. Xavier·He의 출발점) | LeCun 외 1998 | 확인 | [가중치 초기화](#원-논문에서-가중치-초기화) |
+| Xavier 초기화 | `init.xavier_normal` | Glorot & Bengio 2010 | 확인 | [가중치 초기화](#원-논문에서-가중치-초기화) |
+| He 초기화 (기본값) | `init.he_normal` | He 외 2015 | 확인 | [가중치 초기화](#원-논문에서-가중치-초기화) |
+| Momentum | `SGD(momentum=)` | Polyak 1964 | 못 함 (Sutskever 외 2013의 설명으로 확인) | [Momentum](#원-논문에서-momentum) |
+| Adam | `Adam` | Kingma & Ba 2015 | 확인 | [Adam](#원-논문에서-adam) |
+| AdamW | `AdamW` | Loshchilov & Hutter 2019 | 확인 | [L2 규제](#원-논문에서-l2-규제-weight-decay) |
+| L2 (weight decay) | `weight_decay=` | Krogh & Hertz 1992 | 확인 | [L2 규제](#원-논문에서-l2-규제-weight-decay) |
+| L1 | `l1=` | Tibshirani 1996 (Lasso) | 못 함 | [아래 목록](#원문을-확인하지-못한-문헌) |
+| Dropout, Max-norm | `nn.Dropout`, `max_norm=` | Hinton 외 2012, Srivastava 외 2014 | 확인 (Srivastava 외 2014) | [Dropout](#원-논문에서-dropout) |
+| ReLU | `Tensor.relu`, `nn.ReLU` | Nair & Hinton 2010, Glorot 외 2011 | 확인 | [활성화 함수](#원-논문에서-활성화-함수) |
+| LeakyReLU | `Tensor.leaky_relu`, `nn.LeakyReLU(0.01)` | Maas 외 2013 | 확인 | [활성화 함수](#원-논문에서-활성화-함수) |
+| ELU | `Tensor.elu`, `nn.ELU(1.0)` | Clevert 외 2016 | 확인 | [활성화 함수](#원-논문에서-활성화-함수) |
+
+### 원문을 확인하지 못한 문헌
+
+인용 없이 요약만 적었다.
+
+- S. Linnainmaa, 석사 논문(헬싱키 대학), 1970; B. Speelpenning, 박사 논문(일리노이 대학), 1980; R. E. Wengert, "A simple automatic derivative evaluation program," Communications of the ACM 7, 1964. — 역방향·전진 모드 자동 미분의 시작. 무료 원문을 찾지 못해 Baydin 외 2018의 3.3절로만 확인했다.
+- A. Griewank, A. Walther, *Evaluating Derivatives*, 2nd ed., SIAM, 2008. — 자동 미분 교과서. Baydin 외 2018이 표기법을 따른 책이다. 원문 확인 못 함.
+- B. T. Polyak, "Some methods of speeding up the convergence of iteration methods," USSR Computational Mathematics and Mathematical Physics 4(5), 1964. — Momentum의 원전. Sutskever 외 2013(ICML, p.2, 2절)이 "The momentum method (Polyak, 1964) ... accumulates a velocity vector in directions of persistent reduction in the objective"라고 설명하는 것으로만 확인했다.
+- R. Tibshirani, "Regression Shrinkage and Selection via the Lasso," JRSS-B 58(1), 1996. — L1 벌점(가중치 절댓값 합)을 붙여 일부 계수를 정확히 0으로 만드는 방법. 이 과제 L1 실험에서 가중치가 정확히 0으로 모이는 현상과 같은 원리다. 무료 원문을 받지 못했다.
+- T. Tieleman, G. Hinton, RMSProp(Coursera 강의 6e, 2012). — 논문이 아니라 강의 슬라이드다. Adam 논문 1절이 RMSProp을 Adam의 두 뿌리 중 하나로 든다.
 
 ## 참고 자료
 

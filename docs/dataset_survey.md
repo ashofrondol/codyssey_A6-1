@@ -30,7 +30,7 @@
 | MNIST 분류 | MNIST 원본 4개 파일(학습 이미지·라벨 60,000개, 테스트 이미지·라벨 10,000개)을 쓴다 |
 | UBYTE 직접 파싱 | `gzip`으로 압축을 풀고, 앞부분 헤더(매직 넘버, 개수, 행·열 크기)를 읽은 뒤 나머지 바이트를 `np.frombuffer(..., dtype=np.uint8)`로 읽어 `(개수, 28, 28)` 모양으로 바꾼다 |
 | 다운로드 도구 제한 | `urllib.request.urlretrieve`로 받는다. 파일이 이미 있으면 다시 받지 않게 한다 |
-| 1 Epoch 80% | 픽셀 값을 255로 나눠 0~1로 맞추면 작은 MLP로도 도달할 수 있는 수준이다(구현 후 확인) |
+| 1 Epoch 80% | 픽셀 값을 255로 나눠 0\~1로 맞추면 작은 MLP로도 도달할 수 있는 수준이다(구현 후 확인) |
 
 **받을 곳**: 공식 페이지 `yann.lecun.com/exdb/mnist/`는 2026-11-23에 확인했을 때 파일이 하나도 없는 빈 폴더 목록만 보였고, 파일 주소(`train-images-idx3-ubyte.gz`)는 404를 돌려줬다. 대신 Torchvision이 예비 주소로 쓰는 `https://ossci-datasets.s3.amazonaws.com/mnist/`에서 4개 파일이 모두 내려받기 가능한 상태였다(크기: 학습 이미지 9,912,422바이트, 학습 라벨 28,881바이트, 테스트 이미지 1,648,877바이트, 테스트 라벨 4,542바이트, 모두 gzip 압축).
 
@@ -47,7 +47,7 @@
 | [MNIST (Google Cloud cvdf-datasets 미러)](https://storage.googleapis.com/cvdf-datasets/mnist/train-images-idx3-ubyte.gz) | 불명확 | 위와 같은 4개 파일 | 위 미러가 안 될 때의 예비 주소. 2026-11-23에 응답(200)을 확인했다 |
 | [MNIST (Hugging Face ylecun/mnist)](https://huggingface.co/datasets/ylecun/mnist) | MIT (Hugging Face 카드 기준, 원문 미확인) | Parquet, 이미지는 PNG, 18.2MB | Parquet과 PNG를 읽으려면 별도 라이브러리가 필요해 "UBYTE 또는 CSV 직접 파싱" 조건에 맞지 않는다 |
 | [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) | MIT (확인) | gzip IDX ubyte 4개 (26MB, 29KB, 4.3MB, 5.1KB) | **추가 실험용 1순위**. MNIST 로더를 그대로 쓴다 |
-| [UCI Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits) | CC BY 4.0 (확인) | 5,620개(학습 `optdigits.tra` 3,823개 + 테스트 `optdigits.tes` 1,797개), 8×8 이미지를 0~16 정수 64개로 적은 텍스트, zip 577.4KB | `load_digits()`를 쓰지 않고 같은 데이터를 텍스트 파싱으로 읽고 싶을 때. 한 줄이 숫자 65개(픽셀 64개 + 라벨)다. 구분 문자는 파일을 열어 확인한다 |
+| [UCI Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits) | CC BY 4.0 (확인) | 5,620개(학습 `optdigits.tra` 3,823개 + 테스트 `optdigits.tes` 1,797개), 8×8 이미지를 0\~16 정수 64개로 적은 텍스트, zip 577.4KB | `load_digits()`를 쓰지 않고 같은 데이터를 텍스트 파싱으로 읽고 싶을 때. 한 줄이 숫자 65개(픽셀 64개 + 라벨)다. 구분 문자는 파일을 열어 확인한다 |
 | [Scikit-learn `load_digits()`](https://scikit-learn.org/stable/datasets/toy_dataset.html) | 데이터 라이선스는 문서에 없음. 원본은 위 UCI 데이터(CC BY 4.0) | 1,797개, 8×8 | Scikit-learn 문서에 따르면 위 UCI 데이터의 **테스트 셋 사본**이다. 빠른 확인용으로 명세가 권장하지만, MNIST(28×28, 70,000장)를 대신할 수는 없다 |
 | Scikit-learn `make_moons()` | - (그때그때 만드는 합성 데이터) | 원하는 개수 | 비선형 분류 확인용. 반달 두 개를 만드는 공식이 간단해서 `np.cos`, `np.sin`과 난수 잡음으로 NumPy만으로도 만들 수 있다 |
 | [CIFAR-10](https://cave.cs.toronto.edu/kriz/cifar.html) | 명시 없음 (원문 페이지에 라이선스가 없고 기술 보고서 인용만 요청) | 32×32 컬러 60,000장, 바이너리 버전 162MB | 바이너리 형식이 단순해 직접 파싱은 쉽지만, 완전연결 신경망으로 1 Epoch 80%는 기대하기 어렵다. 이 과제에는 맞지 않는다 |

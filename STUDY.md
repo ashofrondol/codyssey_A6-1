@@ -226,7 +226,7 @@ opt.step()           ④ grad로 파라미터 고치기 (no_grad 안에서)
 
 **공부 포인트**: `uv run python src/train_xor.py --init zero`와 `--init he`를 돌려 첫 층 가중치를 비교한다. `figures/init_zero_symmetry.png`의 가운데 그림(모든 칸이 같은 색)이 대칭성이다.
 
-**어디서 온 방법인가**: Rumelhart 외 1986(대칭 깨기) → LeCun 외 1998(표준편차 1/√n_in) → Glorot & Bengio 2010(Xavier) → He 외 2015(He)로 이어진 흐름과 원 논문 문장은 [README의 초기화 계보 절](README.md#초기화-기법-계보-이-과제의-방법은-어디쯤인가)과 [관련 논문](README.md#가중치-초기화)에 있다.
+**어디서 온 방법인가**: Rumelhart 외 1986(대칭 깨기) → LeCun 외 1998(표준편차 1/√n_in) → Glorot & Bengio 2010(Xavier) → He 외 2015(He)로 이어진 흐름과 원 논문 문장은 [README의 초기화 계보 절](README.md#초기화-기법-계보-이-과제의-방법은-어디쯤인가)과 [README의 원 논문 발췌(가중치 초기화)](README.md#원-논문에서-가중치-초기화)에 있다.
 
 ---
 
@@ -270,8 +270,8 @@ opt.step()           ④ grad로 파라미터 고치기 (no_grad 안에서)
 
 ## 추천 진행 방식
 
-1. **엔진 읽기** (1~3단계): `src/core/tensor.py`의 `__add__`, `__mul__`, `__matmul__`, `sum` → `src/core/autograd.py`의 `backward`, `unbroadcast` 순서로 읽는다. 1단계의 `x * y + x` 예제를 직접 실행한다.
+1. **엔진 읽기** (1\~3단계): `src/core/tensor.py`의 `__add__`, `__mul__`, `__matmul__`, `sum` → `src/core/autograd.py`의 `backward`, `unbroadcast` 순서로 읽는다. 1단계의 `x * y + x` 예제를 직접 실행한다.
 2. **검증 돌려 보기** (4단계): `uv run python src/gradient_check.py`를 실행하고 로그를 읽는다. sigmoid 미분을 일부러 틀려 보고 FAIL을 확인한 뒤 되돌린다.
-3. **학습 돌려 보기** (5~6단계): `train_xor.py`를 읽고 실행한다. `--optimizer sgd`, `--lr`을 바꿔 본다. `train_mnist.py`로 96%를 확인한다.
+3. **학습 돌려 보기** (5\~6단계): `train_xor.py`를 읽고 실행한다. `--optimizer sgd`, `--lr`을 바꿔 본다. `train_mnist.py`로 96%를 확인한다.
 4. **초기화 실험** (7단계): `experiment_init.py`를 실행하고 그래프 4장을 [실험 리포트](experiment_report.md)의 설명과 대조한다. "XOR에서는 왜 Random과 He가 비슷했나"를 스스로 설명해 본다.
 5. **보너스** (8단계): `experiment_bonus.py`를 실행한다. Dropout 비율이나 L2 크기를 바꿔 테스트 정확도가 어떻게 달라지는지 본다.
