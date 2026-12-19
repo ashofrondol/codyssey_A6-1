@@ -2,7 +2,7 @@
 
 > 분야: 딥러닝 · 학습시간: 80시간 · 필수
 >
-> 과제 명세 원문: [docs/A6-1.pdf](docs/A6-1.pdf) · 공부 순서와 개념 정리: [STUDY.md](STUDY.md)
+> 공부 순서와 개념 정리: [STUDY.md](STUDY.md)
 
 ## 목차
 
@@ -1096,7 +1096,7 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 
 ## 참고 자료
 
-- 과제 명세: [docs/A6-1.pdf](docs/A6-1.pdf)
+- 과제 명세: Codyssey 과제 원문 (저장소에 올리지 않음)
 - K. He, X. Zhang, S. Ren, J. Sun, [Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification](https://arxiv.org/abs/1502.01852), ICCV 2015 — He 초기화
 - X. Glorot, Y. Bengio, [Understanding the difficulty of training deep feedforward neural networks](https://proceedings.mlr.press/v9/glorot10a.html), AISTATS 2010 — Xavier 초기화
 - D. P. Kingma, J. Ba, [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980), arXiv 2014, ICLR 2015
