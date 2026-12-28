@@ -116,6 +116,10 @@ def main():
     run_case(log, "MSE", lambda: nn.mse_loss(logits, target), {"z": logits}, results)
     run_case(log, "BCE(sigmoid(z))", lambda: nn.binary_cross_entropy(z1.sigmoid(), y01), {"z": z1}, results)
     run_case(log, "BCE with logits", lambda: nn.binary_cross_entropy_with_logits(z1, y01), {"z": z1}, results)
+    # z = 0은 따로 검사한다. 편향이 0인 새 모델에 입력 (0, 0)을 넣으면 로짓이 정확히 0이 되는데, 무작위 z로는 이 점을 밟지 못한다.
+    z0 = Tensor(np.zeros((3, 1)), requires_grad=True)
+    y0 = np.array([[0.0], [1.0], [1.0]])
+    run_case(log, "BCE with logits (z = 0)", lambda: nn.binary_cross_entropy_with_logits(z0, y0), {"z": z0}, results)
     run_case(log, "CrossEntropy (log_softmax)", lambda: nn.cross_entropy(logits, labels), {"z": logits}, results)
 
     # ---------------------------------------------------------------- 4. 전체 모델

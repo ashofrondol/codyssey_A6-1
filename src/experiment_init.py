@@ -4,7 +4,7 @@
 
 실험 구성
   A. XOR (명세 필수): 2 → 8 (ReLU) → 1, 100 epoch, seed 20개. 명세 예시처럼 Loss 곡선을 한 그래프에 겹친다.
-  B. Zero Init의 대칭성: 은닉층이 sigmoid이면 학습은 되지만 뉴런 8개가 끝까지 똑같다.
+  B. 대칭성: Zero Init은 아무것도 움직이지 않고, 0이 아닌 같은 값(0.5)으로 시작하면 움직이지만 뉴런 8개가 끝까지 똑같다.
   C. MNIST (넓은 층): 784 → 256 → 256 → 10, SGD 1 epoch. 입력이 784개라 초기화 크기 차이가 크게 드러난다.
   D. 깊은 신경망의 신호 크기: 10층 ReLU에서 층마다 활성값과 기울기의 크기를 잰다 (소실·폭주).
 """
@@ -96,10 +96,15 @@ def part_b_symmetry(log):
     X, y = make_xor()
     xt = Tensor(X)
     results = {}
-    for hidden_act, init in [("relu", "zero"), ("sigmoid", "zero"), ("sigmoid", "he")]:
+    # same: 모든 가중치를 0.5로 시작한다. Zero Init은 기울기까지 0이라 "움직여도 계속 똑같은가"를 볼 수 없어서 넣었다
+    for hidden_act, init in [("relu", "zero"), ("sigmoid", "zero"), ("sigmoid", "same"), ("sigmoid", "he")]:
         rng = np.random.default_rng(0)
         act = nn.ReLU() if hidden_act == "relu" else nn.Sigmoid()
-        model = nn.Sequential(nn.Linear(2, 8, init=init, rng=rng), act, nn.Linear(8, 1, init=init, rng=rng))
+        base = "zero" if init == "same" else init
+        model = nn.Sequential(nn.Linear(2, 8, init=base, rng=rng), act, nn.Linear(8, 1, init=base, rng=rng))
+        if init == "same":
+            for layer in (model.layers[0], model.layers[2]):
+                layer.W.data[:] = 0.5
         opt = optim.SGD(model.parameters(), lr=0.5)
         losses = []
         for _ in range(300):
@@ -115,15 +120,16 @@ def part_b_symmetry(log):
             f"첫 층 W의 |값| 최대 {np.abs(W1).max():.4f}, 뉴런 사이 차이(표준편차) {spread:.2e}")
 
     fig, axes = plt.subplots(1, 3, figsize=(14, 4.2), gridspec_kw={"width_ratios": [1.4, 1, 1]})
-    styles = {("relu", "zero"): ("#E24B4A", "-", "ReLU + Zero: 아무것도 안 바뀜 (주황 선과 겹침)"),
-              ("sigmoid", "zero"): ("#BA7517", "-", "Sigmoid + Zero: 바뀌지만 뉴런 8개가 같음"),
+    styles = {("relu", "zero"): ("#E24B4A", "-", "ReLU + Zero: 아무것도 안 바뀜"),
+              ("sigmoid", "zero"): ("#7A3E9D", "--", "Sigmoid + Zero: 아무것도 안 바뀜 (빨간 선과 겹침)"),
+              ("sigmoid", "same"): ("#BA7517", "-", "Sigmoid + 모두 0.5: 바뀌지만 뉴런 8개가 같음"),
               ("sigmoid", "he"): ("#378ADD", "-", "Sigmoid + He: 대칭이 깨져 학습됨")}
     for key, (losses, _) in results.items():
         c, ls, lab = styles[key]
         axes[0].plot(losses, color=c, ls=ls, lw=2, label=lab)
-    axes[0].set(title="Loss", xlabel="Epoch", ylabel="Loss (BCE)", ylim=(0, 0.8))
-    axes[0].legend(fontsize=8.5)
-    for ax, key, title in [(axes[1], ("sigmoid", "zero"), "Sigmoid + Zero: 첫 층 W (300 epoch 후)"),
+    axes[0].set(title="Loss", xlabel="Epoch", ylabel="Loss (BCE)", ylim=(0, 0.95))
+    axes[0].legend(fontsize=8.5, loc="lower left")
+    for ax, key, title in [(axes[1], ("sigmoid", "same"), "Sigmoid + 모두 0.5: 첫 층 W (300 epoch 후)"),
                            (axes[2], ("sigmoid", "he"), "Sigmoid + He: 첫 층 W (300 epoch 후)")]:
         W = results[key][1]
         lim = max(np.abs(W).max(), 1e-9)

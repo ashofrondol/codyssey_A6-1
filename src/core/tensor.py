@@ -252,6 +252,21 @@ class Tensor:
 
         return self._make(s, (self,), "sigmoid", _bw)
 
+    def softplus(self):
+        """softplus(x) = log(1 + eˣ) = max(x, 0) + log(1 + e^{−|x|}). 큰 |x|에서도 넘치지 않는다.
+
+        relu를 조립해 만들지 않고 한 연산으로 둔다. relu는 x = 0에서 기울기를 0으로 정하므로,
+        조립하면 매끄러운 함수인데도 x = 0에서 기울기가 σ(0) = 0.5가 아니라 0이 되어 버린다.
+        """
+        x = self.data
+        e = np.exp(-np.abs(x))
+        s = np.where(x >= 0, 1.0 / (1.0 + e), e / (1.0 + e))  # σ(x)
+
+        def _bw(out):
+            self.grad += out.grad * s  # softplus' = σ
+
+        return self._make(np.maximum(x, 0) + np.log1p(e), (self,), "softplus", _bw)
+
     def tanh(self):
         t = np.tanh(self.data)
 

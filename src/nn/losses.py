@@ -27,12 +27,10 @@ def binary_cross_entropy_with_logits(logits, target):
     """sigmoid와 BCE를 한 번에. 수치적으로 더 안정적이다(큰 로짓에서도 log(0)이 생기지 않는다).
 
     −[y log σ(z) + (1 − y) log(1 − σ(z))] = softplus(z) − y·z,  softplus(z) = log(1 + eᶻ)
+    기울기는 (σ(z) − y) / N 이 된다.
     """
     y = target.data if isinstance(target, Tensor) else np.asarray(target, dtype=logits.data.dtype)
-    # softplus(z) = max(z, 0) + log(1 + e^{−|z|}) 를 Tensor 연산으로
-    abs_z = logits.relu() + (-logits).relu()
-    softplus = logits.relu() + ((-abs_z).exp() + 1).log()
-    return (softplus - logits * Tensor(y)).mean()
+    return (logits.softplus() - logits * Tensor(y)).mean()
 
 
 def cross_entropy(logits, labels):

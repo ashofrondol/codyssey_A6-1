@@ -11,7 +11,7 @@
 | 항목 | 명세 기준 | 결과 | 통과 |
 |---|---|---|---|
 | 수치 미분 공식 | [f(x+ε) − f(x−ε)] / (2ε), ε = 1e-5 | `src/core/gradcheck.py`의 `numerical_gradient`, `EPS = 1e-5` | ✅ |
-| 상대 오차 | 모든 레이어 1e-7 이하 | 43개 항목 모두 통과, 가장 큰 오차 **7.7e-11** | ✅ |
+| 상대 오차 | 모든 레이어 1e-7 이하 | 44개 항목 모두 통과, 가장 큰 오차 **7.7e-11** | ✅ |
 | 대상 | 모든 레이어 | 필수: Linear, ReLU, Sigmoid, Softmax<br>보너스: Tanh, LeakyReLU, ELU, Dropout<br>그 밖에: 사칙연산, 행렬 곱, 브로드캐스팅, 손실 4종, 전체 MLP | ✅ |
 | 버그를 잡는가 | (추가 확인) | 일부러 틀린 미분 2개를 넣으면 상대 오차 0.45, 0.47로 FAIL | ✅ |
 
@@ -62,6 +62,15 @@
 | Linear 편향의 기울기를 배치 N개 행의 합 대신 첫 행만 씀 (브로드캐스팅 처리 누락) | 0.47 | FAIL (버그를 잡음) |
 
 정상 구현의 오차(1e-11 수준)와 버그가 있을 때의 오차(0.45 수준)는 10자리 이상 차이가 난다. 그래서 1e-7 기준으로 확실히 구별된다.
+
+## 처음 검사가 놓친 오류: z = 0
+
+처음에는 43개 항목이 모두 통과했지만, BCE with logits에 오류가 하나 남아 있었다. 로짓 z가 **정확히 0**일 때 기울기가 σ(0) − y가 아니라 −y로 나왔다.
+
+- **원인**: softplus를 ReLU 여러 개를 조립해 만들었다. softplus는 매끄러운 함수지만, 조립에 쓴 ReLU는 0에서 기울기를 0으로 정한다. 그래서 z = 0에서 σ(0) = 0.5가 사라졌다.
+- **왜 놓쳤나**: 검사에 쓴 z가 무작위 수라 정확히 0이 되는 일이 없었다.
+- **실제 영향**: 편향을 0으로 시작하면 XOR의 입력 (0, 0)은 첫 걸음에서 항상 z = 0이다. 그래서 XOR 학습의 첫 기울기가 틀려 있었다. 고친 뒤 기본 실행(seed 0)에서 loss < 0.1에 도달한 시점이 63 epoch에서 36 epoch로 당겨졌다.
+- **고친 방법**: softplus를 미분이 σ(z)인 연산 하나로 만들었다(`src/core/tensor.py`). z = 0만 따로 검사하는 항목도 추가했다. 고치기 전 코드는 이 항목에서 상대 오차 0.38로 실패한다.
 
 ## 왜 검증 코드를 학습 루프와 분리했나
 
@@ -120,7 +129,8 @@ Gradient Check  (수치 미분 ε = 1e-05, 통과 기준: 상대 오차 ≤ 1e-0
 === 3. 손실 함수 ===
 [Pass] MSE                        z              shape=(6, 4)    Analytic:  0.298875, Numerical:  0.298875, Diff: 3.8e-11
 [Pass] BCE(sigmoid(z))            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 2.5e-11
-[Pass] BCE with logits            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 1.8e-11
+[Pass] BCE with logits            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 3.4e-11
+[Pass] BCE with logits (z = 0)    z              shape=(3, 1)    Analytic:  0.166667, Numerical:  0.166667, Diff: 3.3e-12
 [Pass] CrossEntropy (log_softmax) z              shape=(6, 4)    Analytic: -0.159777, Numerical: -0.159777, Diff: 4.4e-11
 
 === 4. 전체 모델 (Linear → ReLU → Linear → Softmax 교차 엔트로피, 모든 파라미터) ===
@@ -136,7 +146,7 @@ Gradient Check  (수치 미분 ε = 1e-05, 통과 기준: 상대 오차 ≤ 1e-0
 [FAIL] buggy Linear (b 합 누락)      상대 오차 4.74e-01  → 버그를 잡았다 (기대한 결과)
 
 === 요약 ===
-검사 43개, 통과 43개, 실패 0개
+검사 44개, 통과 44개, 실패 0개
 가장 큰 상대 오차: 7.70e-11 (MLP 5-8-8-3.0_Linear_b)
 All gradient checks passed! Maximum difference: 7.7e-11 < 1e-07 ✓
 ```

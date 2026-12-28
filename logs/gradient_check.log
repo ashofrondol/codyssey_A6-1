@@ -40,7 +40,8 @@ Gradient Check  (수치 미분 ε = 1e-05, 통과 기준: 상대 오차 ≤ 1e-0
 === 3. 손실 함수 ===
 [Pass] MSE                        z              shape=(6, 4)    Analytic:  0.298875, Numerical:  0.298875, Diff: 3.8e-11
 [Pass] BCE(sigmoid(z))            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 2.5e-11
-[Pass] BCE with logits            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 1.8e-11
+[Pass] BCE with logits            z              shape=(6, 1)    Analytic: -0.157712, Numerical: -0.157712, Diff: 3.4e-11
+[Pass] BCE with logits (z = 0)    z              shape=(3, 1)    Analytic:  0.166667, Numerical:  0.166667, Diff: 3.3e-12
 [Pass] CrossEntropy (log_softmax) z              shape=(6, 4)    Analytic: -0.159777, Numerical: -0.159777, Diff: 4.4e-11
 
 === 4. 전체 모델 (Linear → ReLU → Linear → Softmax 교차 엔트로피, 모든 파라미터) ===
@@ -56,6 +57,6 @@ Gradient Check  (수치 미분 ε = 1e-05, 통과 기준: 상대 오차 ≤ 1e-0
 [FAIL] buggy Linear (b 합 누락)      상대 오차 4.74e-01  → 버그를 잡았다 (기대한 결과)
 
 === 요약 ===
-검사 43개, 통과 43개, 실패 0개
+검사 44개, 통과 44개, 실패 0개
 가장 큰 상대 오차: 7.70e-11 (MLP 5-8-8-3.0_Linear_b)
 All gradient checks passed! Maximum difference: 7.7e-11 < 1e-07 ✓
