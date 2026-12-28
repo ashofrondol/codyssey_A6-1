@@ -149,7 +149,7 @@ body.overview #notes, body.overview #help { display: none; }
   <h1>AI의 속 엔진(두뇌)을<br>내 손으로 직접 만들어보기</h1>
   <p class="muted" style="font-size:22px">NumPy만으로 만든 자동 미분 엔진 · 기울기 검증 · 초기화 실험</p>
   <div style="display:flex; gap:48px; margin-top:40px">
-    <div class="stat"><span class="big">7.7e-11</span><span class="label">기울기 검증 최대 오차 (43개 모두 통과, 기준 1e-7)</span></div>
+    <div class="stat"><span class="big">7.7e-11</span><span class="label">기울기 검증 최대 오차 (44개 모두 통과, 기준 1e-7)</span></div>
     <div class="stat"><span class="big">96.64%</span><span class="label">MNIST 1 epoch 테스트 정확도</span></div>
     <div class="stat"><span class="big">0.6931</span><span class="label">Zero Init의 loss (= ln 2, 100 epoch 그대로)</span></div>
   </div>
@@ -167,14 +167,14 @@ body.overview #notes, body.overview #help { display: none; }
   <div class="flow" style="margin-bottom:22px">
     <div class="step"><div class="pill">1. 구현</div><p class="small" style="margin-top:8px">Tensor + AutoGrad 엔진<br>레이어 8종 · 초기화 4종<br>손실 4종 · 옵티마이저 3종</p></div>
     <div class="arrow">→</div>
-    <div class="step"><div class="pill o">2. 검증</div><p class="small" style="margin-top:8px">모든 연산·레이어의 역전파를<br>수치 미분과 비교<br><b>43 / 43 통과</b></p></div>
+    <div class="step"><div class="pill o">2. 검증</div><p class="small" style="margin-top:8px">모든 연산·레이어의 역전파를<br>수치 미분과 비교<br><b>44 / 44 통과</b></p></div>
     <div class="arrow">→</div>
     <div class="step"><div class="pill g">3. 실험</div><p class="small" style="margin-top:8px">XOR · MNIST 학습<br>Zero / Random / Xavier / He<br>초기화 비교</p></div>
   </div>
   <table class="xs">
     <tr><th>항목</th><th>명세 기준</th><th>결과</th></tr>
-    <tr><td>Gradient Check</td><td>상대 오차 ≤ 1e-7</td><td>43개 모두 통과, 최대 <b>7.7e-11</b></td></tr>
-    <tr><td>XOR (He Init)</td><td>100 epoch 내 loss &lt; 0.1 또는 95%</td><td>loss <b>0.0298</b>, 정확도 <b>100%</b> (seed 20개 모두 통과)</td></tr>
+    <tr><td>Gradient Check</td><td>상대 오차 ≤ 1e-7</td><td>44개 모두 통과, 최대 <b>7.7e-11</b></td></tr>
+    <tr><td>XOR (He Init)</td><td>100 epoch 내 loss &lt; 0.1 또는 95%</td><td>loss <b>0.0041</b>, 정확도 <b>100%</b> (seed 20개 모두 통과)</td></tr>
     <tr><td>MNIST</td><td>1 epoch 정확도 80% 이상</td><td>테스트 <b>96.64%</b> (784 → 256 → 128 → 10, 17초)</td></tr>
     <tr><td>Zero Init 실패 재현</td><td>50 epoch 후 loss 감소 없음</td><td>0.6931 (ln 2) 그대로, seed 20개 모두 실패</td></tr>
     <tr><td>보너스</td><td>Dropout·L2, 추가 활성화</td><td>Dropout +0.82%p · Tanh, LeakyReLU, ELU 검증 통과</td></tr>
@@ -231,8 +231,8 @@ body.overview #notes, body.overview #help { display: none; }
   <h2>명세 요구 사항: 모두 충족</h2>
   <table class="small">
     <tr><th>요구 사항</th><th>결과</th><th>근거</th></tr>
-    <tr><td>모든 레이어 기울기 오차 ≤ 1e-7</td><td><span class="pill g">통과</span> 43/43, 최대 7.7e-11</td><td><code>logs/gradient_check.log</code></td></tr>
-    <tr><td>XOR 또는 MNIST loss 감소 (loss &lt; 0.1 또는 95%)</td><td><span class="pill g">통과</span> XOR 0.0298 · MNIST 96.64%</td><td><code>logs/train_xor_he.log</code>, <code>train_mnist.log</code></td></tr>
+    <tr><td>모든 레이어 기울기 오차 ≤ 1e-7</td><td><span class="pill g">통과</span> 44/44, 최대 7.7e-11</td><td><code>logs/gradient_check.log</code></td></tr>
+    <tr><td>XOR 또는 MNIST loss 감소 (loss &lt; 0.1 또는 95%)</td><td><span class="pill g">통과</span> XOR 0.0041 · MNIST 96.64%</td><td><code>logs/train_xor_he.log</code>, <code>train_mnist.log</code></td></tr>
     <tr><td>Zero·Random·He Loss 비교 그래프</td><td><span class="pill g">포함</span> Xavier까지 4종, 그래프 4장</td><td><code>experiment_report.md</code></td></tr>
     <tr><td>README 설치·실행·재현(Seed)</td><td><span class="pill g">명시</span> <code>uv sync</code>, 실행 표, seed 절</td><td><code>README.md</code> 설치·실행 방법</td></tr>
     <tr><td>verification / experiment report</td><td><span class="pill g">존재</span> 저장소 최상위</td><td>두 파일</td></tr>
@@ -246,14 +246,14 @@ body.overview #notes, body.overview #help { display: none; }
 <!-- 6. Gradient Check -->
 <section class="slide" data-title="Gradient Check">
   <div class="kicker"><span class="tag">1부 결과물</span>기울기 검증</div>
-  <h2>43개 모두 통과, 최대 오차 7.7e-11</h2>
+  <h2>44개 모두 통과, 최대 오차 7.7e-11</h2>
   <div class="cols c12">
     <div>
       <table class="xs">
         <tr><th>묶음</th><th class="num">항목</th><th class="num">최대 오차</th></tr>
         <tr><td>Tensor 연산 (+ − × ÷, pow, matmul, sum, exp, log, 재사용)</td><td class="num">21</td><td class="num">4.4e-11</td></tr>
         <tr><td>레이어 (Linear, ReLU, Sigmoid, Softmax, Tanh, LeakyReLU, ELU, Dropout)</td><td class="num">12</td><td class="num">2.6e-11</td></tr>
-        <tr><td>손실 (MSE, BCE, BCE with logits, CE)</td><td class="num">4</td><td class="num">4.4e-11</td></tr>
+        <tr><td>손실 (MSE, BCE, BCE with logits와 z = 0, CE)</td><td class="num">5</td><td class="num">4.4e-11</td></tr>
         <tr><td>전체 모델 MLP 5-8-8-3</td><td class="num">6</td><td class="num">7.7e-11</td></tr>
       </table>
       <div class="box red" style="margin-top:16px"><h3>검사기가 정말 버그를 잡나?</h3><p class="xs">일부러 틀린 미분을 넣으면 FAIL<br>σ' = σ로 잘못 씀 → 상대 오차 <b>0.45</b><br>Linear의 b 기울기 합 누락 → <b>0.47</b></p></div>
@@ -268,12 +268,13 @@ body.overview #notes, body.overview #help { display: none; }
 [Pass] Softmax()  x  Diff: 1.9e-11
 ...
 === 요약 ===
-검사 43개, 통과 43개, 실패 0개
+검사 44개, 통과 44개, 실패 0개
 <span class="k">All gradient checks passed!
 Maximum difference: 7.7e-11 &lt; 1e-07 ✓</span></pre>
   </div>
   <div class="speaker"><ul>
-    <li>상대 오차 = |해석 − 수치| / max(|해석|, |수치|)입니다. 기준 1e-7보다 1,000배 이상 작습니다.</li>
+    <li>상대 오차 = ‖해석 − 수치‖ / (‖해석‖ + ‖수치‖)입니다. 기준 1e-7보다 1,000배 이상 작습니다.</li>
+    <li>z = 0 검사는 나중에 추가했습니다. 무작위 z로는 정확히 0인 점을 밟지 못해, 그 점의 기울기 오류를 처음에는 놓쳤습니다(verification_report.md).</li>
     <li>하나라도 실패하면 종료 코드 1로 끝나서 자동 검사(CI)에도 쓸 수 있습니다.</li>
     <li>ReLU는 0에서 꺾여서 x ± ε이 꺾인 점에 걸치지 않게 입력을 |x| ≥ 0.1로 만들었고, 1e-7을 판정하려고 float64를 씁니다.</li>
   </ul></div>
@@ -344,17 +345,17 @@ Maximum difference: 7.7e-11 &lt; 1e-07 ✓</span></pre>
   <div class="cols c2">
     <div>
       <h3>XOR <span class="muted small">He, Adam lr 0.05, seed 0</span></h3>
-<pre>epoch   1  loss 0.6728  acc  50.0%
-epoch  50  loss 0.1671  acc 100.0%
-epoch 100  loss <span class="k">0.0298</span>  acc <span class="k">100.0%</span>
+<pre>epoch   1  loss 0.6716  acc  75.0%
+epoch  50  loss 0.0279  acc 100.0%
+epoch 100  loss <span class="k">0.0041</span>  acc <span class="k">100.0%</span>
 
 입력   정답  예측 확률
-[0 0]  0     0.0201
-[0 1]  1     0.9092
-[1 0]  1     0.9980
-[1 1]  0     0.0018
-loss &lt; 0.1 첫 도달 epoch 63</pre>
-      <p class="small" style="margin-top:10px">운이 아닌지 seed 0~19로 20번 → <b>20개 모두</b> loss &lt; 0.1 (중앙값 0.0146)</p>
+[0 0]  0     0.0069
+[0 1]  1     0.9951
+[1 0]  1     0.9978
+[1 1]  0     0.0023
+loss &lt; 0.1 첫 도달 epoch 36</pre>
+      <p class="small" style="margin-top:10px">운이 아닌지 seed 0~19로 20번 → <b>20개 모두</b> loss &lt; 0.1 (중앙값 0.0105)</p>
     </div>
     <div>
       <h3>MNIST <span class="muted small">He, Adam lr 0.001, batch 64</span></h3>
@@ -381,10 +382,10 @@ iter 800/938  평균 loss 0.1427
   <div class="imgwrap" style="flex:none; height:290px"><figure style="width:100%; height:290px"><img style="height:290px" src="../figures/init_xor_loss.png" alt="XOR에서 초기화 4종의 Loss 곡선, seed 20개 중앙값"></figure></div>
   <table class="xs" style="margin-top:10px">
     <tr><th>XOR, Adam lr 0.05, seed 20개</th><th class="num">Epoch 5</th><th class="num">Epoch 50</th><th class="num">Epoch 100</th><th class="num">Loss &lt; 0.1</th></tr>
-    <tr class="em"><td>Zero Init</td><td class="num">0.6955</td><td class="num">0.6932</td><td class="num">0.6931</td><td class="num">0 / 20</td></tr>
-    <tr><td>Random Init N(0, 1)</td><td class="num">0.6301</td><td class="num">0.0784</td><td class="num">0.0182</td><td class="num">19 / 20</td></tr>
-    <tr><td>Xavier Init</td><td class="num">0.6481</td><td class="num">0.0744</td><td class="num">0.0127</td><td class="num">20 / 20</td></tr>
-    <tr><td>He Init</td><td class="num">0.6341</td><td class="num">0.0549</td><td class="num">0.0146</td><td class="num">20 / 20</td></tr>
+    <tr class="em"><td>Zero Init</td><td class="num">0.6931</td><td class="num">0.6931</td><td class="num">0.6931</td><td class="num">0 / 20</td></tr>
+    <tr><td>Random Init N(0, 1)</td><td class="num">0.6303</td><td class="num">0.0757</td><td class="num">0.0176</td><td class="num">19 / 20</td></tr>
+    <tr><td>Xavier Init</td><td class="num">0.6442</td><td class="num">0.0525</td><td class="num">0.0087</td><td class="num">20 / 20</td></tr>
+    <tr><td>He Init</td><td class="num">0.6296</td><td class="num">0.0536</td><td class="num">0.0105</td><td class="num">20 / 20</td></tr>
   </table>
   <div class="speaker"><ul>
     <li>선은 seed 20개의 중앙값, 띠는 25~75% 범위입니다.</li>
@@ -605,12 +606,12 @@ other.grad += self.data.T @ out.grad</pre>
 <section class="slide" data-title="대칭성 문제">
   <div class="kicker"><span class="tag">3부 원리</span>Zero Init의 대칭성</div>
   <h2>같은 값 → 같은 기울기 → 영원히 복사본</h2>
-  <div class="imgwrap" style="flex:none; height:230px"><figure style="width:100%; height:230px"><img style="height:230px" src="../figures/init_zero_symmetry.png" alt="Zero Init에서 은닉 뉴런 8개의 가중치가 모두 같고, He에서는 서로 다름"></figure></div>
+  <div class="imgwrap" style="flex:none; height:230px"><figure style="width:100%; height:230px"><img style="height:230px" src="../figures/init_zero_symmetry.png" alt="모든 가중치를 0.5로 시작하면 은닉 뉴런 8개의 가중치가 끝까지 같고, He에서는 서로 다름"></figure></div>
   <div class="cols c2" style="margin-top:14px; flex:none">
-    <div class="box red"><h3>Zero Init</h3><ul class="small">
+    <div class="box red"><h3>같은 값으로 시작하면</h3><ul class="small">
       <li>8개 뉴런이 같은 값을 내고 같은 기울기를 받음 → 뉴런 1개와 같음 → XOR 불가</li>
-      <li>Sigmoid + Zero: W는 0.0024까지 움직이지만 뉴런 간 차이 <b>정확히 0</b></li>
-      <li>ReLU + Zero: ReLU(0) = 0이라 기울기 자체가 0 → <b>아무것도 안 움직임</b></li>
+      <li>모두 0.5: W는 움직이지만 뉴런 간 차이 <b>정확히 0</b></li>
+      <li>모두 0 (Zero Init): 기울기까지 0 → <b>아무것도 안 움직임</b></li>
     </ul></div>
     <div class="box green"><h3>He Init이 해결하는 방법</h3><ul class="small">
       <li>N(0, √(2/n_in))에서 <b>무작위로</b> 뽑아 뉴런마다 출발점이 다름</li>
@@ -743,17 +744,17 @@ uv run python src/train_xor.py --init zero  <span class="c"># 2) Zero Init: 실�
   <div class="cols c2" style="align-items:start">
     <table class="small">
       <tr><th></th><th class="num">He Init</th><th class="num">Zero Init</th></tr>
-      <tr><td>epoch 1 loss</td><td class="num">0.6728</td><td class="num">0.6935</td></tr>
-      <tr><td>epoch 50 loss</td><td class="num">0.1671</td><td class="num">0.6932</td></tr>
-      <tr class="em"><td>epoch 100 loss</td><td class="num">0.0298</td><td class="num">0.6931</td></tr>
+      <tr><td>epoch 1 loss</td><td class="num">0.6716</td><td class="num">0.6931</td></tr>
+      <tr><td>epoch 50 loss</td><td class="num">0.0279</td><td class="num">0.6931</td></tr>
+      <tr class="em"><td>epoch 100 loss</td><td class="num">0.0041</td><td class="num">0.6931</td></tr>
       <tr><td>정확도</td><td class="num">100%</td><td class="num">50%</td></tr>
-      <tr><td>예측 [00, 01, 10, 11]</td><td class="num">.02 .91 1.0 .00</td><td class="num">.50 .50 .50 .50</td></tr>
+      <tr><td>예측 [00, 01, 10, 11]</td><td class="num">.01 1.0 1.0 .00</td><td class="num">.50 .50 .50 .50</td></tr>
     </table>
     <div>
 <pre><span class="c"># --init zero 일 때만 출력</span>
 Zero Init: epoch 0 loss 0.6931
         → epoch 100 loss 0.6931
-          (변화 <span class="k">+3.21e-09</span>)
+          (변화 <span class="k">+0.00e+00</span>)
 첫 층 가중치가 모두 0인가: <span class="k">True</span>
 (은닉 뉴런 8개가 끝까지 같은 값)</pre>
       <p class="small" style="margin-top:12px">0.6931 = <b>ln 2</b> = 모든 입력에 "반반"이라고 답하는 상태</p>
@@ -761,7 +762,7 @@ Zero Init: epoch 0 loss 0.6931
   </div>
   <div class="speaker"><ul>
     <li>--init 옵션이 nn.Linear(..., init=init)로 전달되고, src/nn/init.py의 이름표에서 zeros가 선택됩니다.</li>
-    <li>ReLU(0) = 0이라 기울기가 0, 첫 층 가중치가 끝까지 0입니다. 출력 편향만 움직일 수 있는데, XOR은 정답이 반반이라 최적 편향이 원래 값 0이어서 loss가 그대로입니다.</li>
+    <li>ReLU(0) = 0이라 기울기가 0, 첫 층 가중치가 끝까지 0입니다. 출력 편향의 기울기도 XOR은 정답이 반반이라 0.5와 −0.5가 상쇄되어 0입니다. 그래서 loss가 그대로입니다.</li>
     <li>추가 시연: --seed 3으로 바꿔도 같고, train_mnist.py --init zero는 loss 2.30(= ln 10), 정확도 11.3%입니다.</li>
   </ul></div>
 </section>
@@ -886,7 +887,7 @@ PyTorch (스레드 1)   2.1초</pre>
     </div>
   </div>
   <div class="speaker"><ul>
-    <li>더 자세한 답은 README의 「핵심 동작 설명」과 두 리포트에 있습니다.</li>
+    <li>더 자세한 답은 공부용 문서(docs/01~07)와 두 리포트에 있습니다.</li>
   </ul></div>
 </section>
 
@@ -896,7 +897,7 @@ PyTorch (스레드 1)   2.1초</pre>
   <h1>만들고, 증명하고, 망가뜨려 봤다</h1>
   <ul style="max-width:1000px">
     <li><b>만들기</b>: Tensor 하나에 data, grad, _backward를 담아 연쇄 법칙을 그래프 역순으로 실행했다</li>
-    <li><b>증명</b>: 수치 미분과 43개 항목 비교, 최대 7.7e-11. 일부러 넣은 버그는 잡아냈고, PyTorch와도 1e-15 수준으로 같았다</li>
+    <li><b>증명</b>: 수치 미분과 44개 항목 비교, 최대 7.7e-11. 일부러 넣은 버그는 잡아냈고, PyTorch와도 1e-15 수준으로 같았다</li>
     <li><b>망가뜨리기</b>: Zero Init은 ln 2에 멈췄고 Random은 10층에서 1e10배로 폭주했다</li>
     <li><b>설명</b>: ½ · n<sub>in</sub> · Var(w) = 1 → He가 ReLU에 맞는 이유를 수식과 측정으로 맞췄다</li>
   </ul>
