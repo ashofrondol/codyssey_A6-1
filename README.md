@@ -69,11 +69,13 @@ PyTorch 같은 프레임워크 없이 **NumPy만으로 작은 딥러닝 프레�
 
 개념 설명, 숫자 예시, 원 논문 발췌, 방법의 계보는 주제별로 나눠 `docs/`에 두었다. 번호 순서대로 읽으면 앞 문서가 뒤 문서의 재료가 된다. 각 절 끝의 "원 논문에서" 단락은 그 방법이 처음 나온 논문의 문장을 그대로 옮기고, 이 과제 코드·결과와 연결한 것이다. 인용을 어떻게 확인했는지는 [관련 논문](docs/07_papers.md#관련-논문)에 있다.
 
+실습까지 함께 하는 순서는 [추천 진행 방식](docs/01_autograd.md#추천-진행-방식)에 있고, 미리 볼 자료(A2-1)는 그 절 바로 위에 있다. **급하면** 위 [핵심 질문 표](#핵심-질문과-짧은-답) → 1의 Tensor와 브로드캐스팅 → 2의 검증 방법 → 3의 zero_grad와 Adam → 4의 He와 Zero만 읽고, 5\~7과 "원 논문에서", 계보 절은 나중에 읽는다.
+
 | 문서 | 무엇을 알 수 있나 |
 |---|---|
 | [1. 자동 미분 엔진](docs/01_autograd.md) | Tensor와 계산 그래프, 연쇄 법칙, 연산별 국소 미분, 브로드캐스팅의 기울기, 자동 미분의 계보 |
 | [2. 기울기 검증](docs/02_gradient_check.md) | 수치 미분과 비교하는 방법, ε을 1e-5로 두는 이유, 학습에는 쓰지 않는 이유 |
-| [3. 레이어, 손실, 학습 루프와 옵티마이저](docs/03_training.md) | 코드 사용 예시, Linear와 손실의 기울기, zero_grad, SGD·Momentum·Adam |
+| [3. 레이어, 손실, 학습 루프와 옵티마이저](docs/03_training.md) | Linear와 손실의 기울기, zero_grad, SGD·Momentum·Adam, 코드 사용 예시 |
 | [4. 가중치 초기화](docs/04_initialization.md) | He가 ReLU에 맞는 이유(수식), Zero Init의 대칭성, 초기화 기법의 계보 |
 | [5. 규제와 활성화 함수 (보너스)](docs/05_regularization_activation.md) | Dropout·L2·L1·AdamW·Max-norm 비교, 활성화 함수 5종 비교 |
 | [6. 실제 프레임워크(PyTorch)와 비교](docs/06_pytorch_comparison.md) | 같은 가중치로 PyTorch와 비교한 결과, 같은 점과 다른 점 |
@@ -195,6 +197,7 @@ codyssey_A6-1/
 ├── logs/                       # 각 스크립트의 실행 로그
 ├── data/                       # 내려받은 MNIST (git에서 제외)
 ├── docs/                       # 공부용 문서 01~07, 데이터셋 조사, 발표 슬라이드
+├── setup.sh            # 준비 스크립트 (source ./setup.sh)
 ├── requirements.txt, pyproject.toml, uv.lock
 └── README.md
 ```
@@ -224,20 +227,32 @@ codyssey_A6-1/
 
 Python 3.10 이상에서 동작한다. 의존성은 NumPy(구현)와 Matplotlib(그래프)뿐이다.
 
+**한 번에 준비하기 (Mac의 zsh·bash)**: 저장소 맨 위 폴더에서 실행한다.
+
 ```bash
-pip install -r requirements.txt
+source ./setup.sh
 ```
 
-[uv](https://docs.astral.sh/uv/)를 쓰면 가상 환경 생성과 설치를 한 번에 한다.
+[setup.sh](setup.sh)는 [CabinMacSetupFile](https://github.com/Rara-rookie/CabinMacSetupFile)을 `~/.cache/codyssey`에 클론하고, 그 안의 `uv.sh`로 [uv](https://docs.astral.sh/uv/)를 활성화한 뒤 `uv sync --locked`로 라이브러리를 설치한다. uv가 없으면 관리자 권한 없이 `~/.local/bin`에 설치한다. Python은 `.python-version`에 적힌 버전을 uv가 받는다. 터미널 설정을 바꾸므로 `bash`가 아니라 `source`로 실행한다. 준비가 끝나면 이 문서의 `uv run ...` 명령을 그대로 쓴다. 새 터미널을 열어 `uv`를 찾지 못하면 같은 명령을 다시 실행한다.
+
+`uv.sh`는 Python 3.12와 그 pip도 준비하고, 현재 터미널에 바탕 화면으로 가는 별칭 `d`를 만든다. 잠시 꺼 둔 `python`·`pip` 별칭은 `source ./setup.sh off`로 되돌린다.
+
+pip을 쓰면 가상 환경을 먼저 만든다.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+```
+
+uv가 이미 있으면 아래 명령만으로 가상 환경 생성과 설치를 한 번에 한다.
 
 ```bash
 uv sync
 ```
 
-**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgl1`·`libglib2.0-0t64`는 OpenCV, `libgomp1`은 병렬 계산용이다. 선택 비교 `uv run --with torch ...`에는 `--index https://download.pytorch.org/whl/cpu`를 붙여야 GPU용 패키지를 받지 않는다.
+**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgomp1`은 병렬 계산용이다. 선택 비교 `uv run --with torch ...`에는 `--index https://download.pytorch.org/whl/cpu`를 붙여야 GPU용 패키지를 받지 않는다.
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgl1 libglib2.0-0t64 libgomp1
+sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgomp1
 ```
 
 ```bash

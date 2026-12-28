@@ -6,7 +6,6 @@
 
 ## 목차
 
-- [사용 예시](#사용-예시)
 - [레이어와 손실 함수](#레이어와-손실-함수)
 - [학습 루프와 옵티마이저](#학습-루프와-옵티마이저)
 - [zero_grad가 왜 필요하고 언제 하나](#zero_grad가-왜-필요하고-언제-하나)
@@ -14,70 +13,7 @@
   - [원 논문에서: Momentum](#원-논문에서-momentum)
 - [Adam = Momentum + RMSProp](#adam--momentum--rmsprop)
   - [원 논문에서: Adam](#원-논문에서-adam)
-
-## 사용 예시
-
-아래 코드는 `src/` 폴더 안에서 실행한다(`cd src` 후 `uv run python`). 실행 스크립트들도 `src/`에 있어서 같은 방식으로 `core`, `nn`, `optim`을 불러온다.
-
-**1. Tensor 생성 → 연산 → backward**
-
-```python
-from core import Tensor
-
-x = Tensor([[1.0, 2.0]], requires_grad=True)       # 입력 (1, 2)
-W = Tensor([[0.5], [-1.0]], requires_grad=True)    # 가중치 (2, 1)
-b = Tensor([0.1], requires_grad=True)              # 편향 (1,)
-
-z = x @ W + b               # 1×0.5 + 2×(−1) + 0.1 = −1.4   ← 계산하면서 그래프가 만들어진다
-y = z.sigmoid()             # σ(−1.4) = 0.1978
-loss = ((y - 1.0) ** 2).mean()   # (0.1978 − 1)² = 0.6435
-loss.backward()             # 연쇄 법칙으로 모든 기울기 계산
-
-print(W.grad)   # [[-0.2546], [-0.5092]]   = xᵀ × ∂L/∂z
-print(b.grad)   # [-0.2546]                 = ∂L/∂z
-print(x.grad)   # [[-0.1273, 0.2546]]       = ∂L/∂z × Wᵀ
-```
-
-손으로 확인하면 다음과 같다.
-- ∂L/∂y = 2(y − 1) = −1.6044
-- ∂y/∂z = y(1 − y) = 0.1587
-- 따라서 ∂L/∂z = −1.6044 × 0.1587 = −0.2546
-- W의 기울기는 이 값에 x = (1, 2)를 곱한 (−0.2546, −0.5092)다.
-
-**2. 레이어와 옵티마이저로 학습하기 (XOR)**
-
-```python
-import numpy as np
-import nn, optim
-from core import Tensor
-from data_utils import make_xor
-
-rng = np.random.default_rng(0)                      # 재현성: 모든 난수를 이 생성기에서
-X, y = make_xor()
-model = nn.Sequential(nn.Linear(2, 8, init="he", rng=rng), nn.ReLU(),
-                      nn.Linear(8, 1, init="he", rng=rng))
-opt = optim.Adam(model.parameters(), lr=0.05)
-
-for epoch in range(100):
-    opt.zero_grad()                                  # ① 지난 기울기 지우기
-    loss = nn.binary_cross_entropy_with_logits(model(Tensor(X)), y)   # ② 순전파
-    loss.backward()                                  # ③ 역전파
-    opt.step()                                       # ④ 갱신
-
-print(model(Tensor(X)).sigmoid().data.ravel())       # [0.007 0.995 0.998 0.002] ≈ 정답 [0 1 1 0]
-```
-
-**3. 기울기 직접 검증하기**
-
-```python
-from core import check_gradients
-
-rng = np.random.default_rng(0)
-layer = nn.Linear(5, 4, rng=rng)
-x = Tensor(rng.normal(size=(6, 5)))
-result = check_gradients(lambda: (layer(x) ** 2).sum(), {"W": layer.W, "b": layer.b})
-print({k: f"{v[0]:.1e}" for k, v in result.items()})   # {'W': '9.7e-12', 'b': '2.0e-11'}  ← 상대 오차
-```
+- [사용 예시](#사용-예시)
 
 ## 레이어와 손실 함수
 
@@ -189,6 +125,34 @@ v̂  = v / (1 − β₂ᵗ)
 > "Good default settings for the tested machine learning problems are α = 0.001, β1 = 0.9, β2 = 0.999 and ϵ = 10−8." (p.2, Algorithm 1)
 
 → 이 과제 `Adam`의 기본값(lr 0.001, betas (0.9, 0.999), eps 1e-8)이 이 문장과 같고, 갱신 다섯 줄도 Algorithm 1과 같은 순서다([Adam = Momentum + RMSProp](#adam--momentum--rmsprop)).
+
+## 사용 예시
+
+아래 코드는 `src/` 폴더 안에서 실행한다(`cd src` 후 `uv run python`). 실행 스크립트들도 `src/`에 있어서 같은 방식으로 `core`, `nn`, `optim`을 불러온다.
+
+**1. Tensor 생성 → 연산 → backward**: 코드는 [README의 사용 예시 1](../README.md#사용-예시)에 있다. x = (1, 2), W = (0.5, −1), b = 0.1이고, z = −1.4, y = σ(z) = 0.1978, loss = (y − 1)²이다.
+
+손으로 확인하면 다음과 같다.
+- ∂L/∂y = 2(y − 1) = −1.6044
+- ∂y/∂z = y(1 − y) = 0.1587
+- 따라서 ∂L/∂z = −1.6044 × 0.1587 = −0.2546
+- W의 기울기는 이 값에 x = (1, 2)를 곱한 (−0.2546, −0.5092)다.
+
+**2. 레이어와 옵티마이저로 학습하기 (XOR)**: 코드는 [README의 사용 예시 2](../README.md#사용-예시)에 있다.
+
+**3. 기울기 직접 검증하기**
+
+```python
+import numpy as np
+import nn
+from core import Tensor, check_gradients
+
+rng = np.random.default_rng(0)
+layer = nn.Linear(5, 4, rng=rng)
+x = Tensor(rng.normal(size=(6, 5)))
+result = check_gradients(lambda: (layer(x) ** 2).sum(), {"W": layer.W, "b": layer.b})
+print({k: f"{v[0]:.1e}" for k, v in result.items()})   # {'W': '9.7e-12', 'b': '2.0e-11'}  ← 상대 오차
+```
 
 ---
 
