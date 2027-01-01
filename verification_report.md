@@ -2,9 +2,9 @@
 
 이 리포트는 역전파로 구한 기울기(해석적 기울기)가 맞는지, 수치 미분으로 구한 기울기와 비교해 확인한 결과다.
 
-- 실행: `uv run python src/gradient_check.py`
+- 실행: `uv run python src/steps/gradient_check.py`
 - 실행 로그 원본: [`logs/gradient_check.log`](logs/gradient_check.log)
-- 코드: [`gradient_check.py`](src/gradient_check.py), [`src/core/gradcheck.py`](src/core/gradcheck.py)
+- 코드: [`gradient_check.py`](src/steps/gradient_check.py), [`src/core/gradcheck.py`](src/core/gradcheck.py)
 
 ## 결론
 

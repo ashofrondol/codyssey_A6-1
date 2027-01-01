@@ -2,7 +2,7 @@
 
 가중치 초기화(Zero / Random / He, 그리고 Xavier)가 학습에 주는 영향을 재현하고 분석한 결과다. 뒤쪽에 보너스 실험(Dropout·L2 정규화, 활성화 함수 비교)도 정리했다.
 
-- 실행: `uv run python src/experiment_init.py` (약 1분), `uv run python src/experiment_bonus.py` (약 7\~8분)
+- 실행: `uv run python src/steps/experiment_init.py` (약 1분), `uv run python src/experiments/experiment_bonus.py` (약 7\~8분)
 - 로그 원본: [`logs/experiment_init.log`](logs/experiment_init.log), [`logs/experiment_bonus.log`](logs/experiment_bonus.log)
 - 그래프: [`figures/`](figures/)
 - 재현성: XOR은 seed 0\~19의 20번, 나머지 실험은 seed 0으로 고정했다. 같은 명령을 다시 실행하면 같은 숫자가 나온다.
@@ -178,7 +178,7 @@ He는 배율이 정확히 1이 되도록 Var(w) = 2/n_in을 고른 것이다. �
 
 ## 보너스 1-2. 규제 종류별 비교 (L2, L1, AdamW, Max-norm, Dropout, 조기 종료)
 
-**설정**: 보너스 1과 같다(MNIST 1,000장, 784 → 512 → 512 → 10, ReLU, He, Adam lr 0.001, batch 64, 100 epoch, seed 0). 규제마다 세기를 3\~4가지로 바꾸고, 학습에 쓰지 않은 MNIST 학습 이미지 10,000장(검증)의 100 epoch 정확도로 세기를 골랐다. 테스트 10,000장은 고른 뒤에만 봤다. 실행: `uv run python src/experiment_regularization.py`, 로그: [logs/experiment_regularization.log](logs/experiment_regularization.log)
+**설정**: 보너스 1과 같다(MNIST 1,000장, 784 → 512 → 512 → 10, ReLU, He, Adam lr 0.001, batch 64, 100 epoch, seed 0). 규제마다 세기를 3\~4가지로 바꾸고, 학습에 쓰지 않은 MNIST 학습 이미지 10,000장(검증)의 100 epoch 정확도로 세기를 골랐다. 테스트 10,000장은 고른 뒤에만 봤다. 실행: `uv run python src/experiments/experiment_regularization.py`, 로그: [logs/experiment_regularization.log](logs/experiment_regularization.log)
 
 | 설정 | 검증 | 테스트 | 학습-테스트 차이 | FC1 \|w\| < 0.001 (늘 0인 픽셀 / 나머지) | 뉴런별 가중치 길이 최대 |
 |---|---|---|---|---|---|

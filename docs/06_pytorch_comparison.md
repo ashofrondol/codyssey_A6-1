@@ -16,7 +16,7 @@
 
 ### 같은 입력으로 실제로 비교한 결과
 
-`src/compare_pytorch.py`가 우리 MNIST 모델(784 → 256 → 128 → 10)의 가중치를 그대로 PyTorch 모델에 복사한 뒤 같은 MNIST 64장을 넣어 비교한다. 결과: [logs/compare_pytorch.log](../logs/compare_pytorch.log)
+`src/experiments/compare_pytorch.py`가 우리 MNIST 모델(784 → 256 → 128 → 10)의 가중치를 그대로 PyTorch 모델에 복사한 뒤 같은 MNIST 64장을 넣어 비교한다. 결과: [logs/compare_pytorch.log](../logs/compare_pytorch.log)
 
 | 비교 | 결과 | 뜻 |
 |---|---|---|
@@ -35,10 +35,10 @@
 실행 방법(비교에만 쓰므로 PyTorch는 의존성에 넣지 않았다):
 
 ```bash
-uv run --with torch python src/compare_pytorch.py
+uv run --with torch python src/experiments/compare_pytorch.py
 ```
 
-Intel Mac은 최신 PyTorch 배포판이 없어서 Python 3.12 + PyTorch 2.2.2로 실행했다(명령은 `src/compare_pytorch.py` 맨 위에 있다).
+Intel Mac은 최신 PyTorch 배포판이 없어서 Python 3.12 + PyTorch 2.2.2로 실행했다(명령은 `src/experiments/compare_pytorch.py` 맨 위에 있다).
 
 ### 무엇이 같고 무엇이 다른가
 

@@ -1,10 +1,13 @@
 """활성화 함수의 모양과 미분을 그린다. 값과 미분은 모두 이 프레임워크(core.Tensor)로 계산한다.
 
-    uv run python src/draw_activations.py      # 몇 초. figures/activations.png
+    uv run python src/experiments/draw_activations.py      # 몇 초. figures/activations.png
 
 - 실선 = 함수 f(x), 점선 = 미분 f'(x). 미분은 손으로 쓴 식이 아니라 backward()로 구한 기울기다.
 - Softmax는 숫자 하나가 아니라 벡터 전체를 받으므로 예시 입력 하나로 막대그래프를 그린다.
 """
+
+import sys
+from pathlib import Path
 
 import matplotlib
 
@@ -12,8 +15,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from core import Tensor
-from experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
+from steps.experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
 from utils import FIG_DIR
 
 X = np.linspace(-5, 5, 1001)

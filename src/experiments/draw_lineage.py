@@ -1,6 +1,6 @@
 """계보 그림 두 장: (1) 자동 미분과 딥러닝 프레임워크, (2) 가중치 초기화.
 
-    uv run python src/draw_lineage.py      # 몇 초. figures/lineage_autodiff.png, figures/lineage_init.png
+    uv run python src/experiments/draw_lineage.py      # 몇 초. figures/lineage_autodiff.png, figures/lineage_init.png
 
 - 가로축은 발표 연도. 2005년 이후는 방법이 몰려 있어 1년을 3배 너비로 그린다.
 - 한 줄(가로 띠)이 한 갈래다. 글상자 안 연도가 정확한 값이고, 겹치지 않게 가로 위치를 조금 옮긴 상자도 있다.
@@ -9,12 +9,16 @@
 - 연도와 이름은 docs/07_papers.md "관련 논문"에서 원문(또는 Baydin 외 2018 서베이)으로 확인한 것만 넣었다.
 """
 
+import sys
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
+from steps.experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
 from utils import FIG_DIR
 
 OURS = "#D62728"

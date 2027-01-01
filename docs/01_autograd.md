@@ -23,7 +23,7 @@
 ## 추천 진행 방식
 
 1. **엔진 읽기** (이 문서): `src/core/tensor.py`의 `__add__`, `__mul__`, `__matmul__`, `sum` → `src/core/autograd.py`의 `backward`, `unbroadcast` 순서로 읽는다. [계산 그래프 예제](#계산-그래프를-숫자로-따라가기) `x * y + x`를 직접 실행한다.
-2. **검증 돌려 보기** ([2. 기울기 검증](02_gradient_check.md)): `uv run python src/gradient_check.py`를 실행하고 로그를 읽는다. sigmoid 미분을 일부러 틀려 보고 FAIL을 확인한 뒤 되돌린다.
+2. **검증 돌려 보기** ([2. 기울기 검증](02_gradient_check.md)): `uv run python src/steps/gradient_check.py`를 실행하고 로그를 읽는다. sigmoid 미분을 일부러 틀려 보고 FAIL을 확인한 뒤 되돌린다.
 3. **학습 돌려 보기** ([3. 학습 루프](03_training.md)): `train_xor.py`를 읽고 실행한다. `--optimizer sgd`, `--lr`을 바꿔 본다. `train_mnist.py`로 96%를 확인한다.
 4. **초기화 실험** ([4. 가중치 초기화](04_initialization.md)): `experiment_init.py`를 실행하고 그래프 4장을 [실험 리포트](../experiment_report.md)의 설명과 대조한다. "XOR에서는 왜 Random과 He가 비슷했나"를 스스로 설명해 본다.
 5. **보너스** ([5. 규제와 활성화 함수](05_regularization_activation.md)): `experiment_bonus.py`를 실행한다. Dropout 비율이나 L2 크기를 바꿔 테스트 정확도가 어떻게 달라지는지 본다.
@@ -215,7 +215,7 @@ def sigmoid(self):
 
 ![자동 미분과 딥러닝 프레임워크 계보](../figures/lineage_autodiff.png)
 
-*그림: 가로축은 발표 연도(2005년 이후는 1년을 3배 너비로 그림). 상자가 겹치지 않게 가로 위치를 몇 년씩 옮긴 것이 있으니, 정확한 연도는 상자 안 숫자를 본다. 수치 미분·기호 미분은 한 사람의 발명이 아니라서 연도를 적지 않았다. 빨간 테두리 + 굵은 글씨가 이 과제가 쓰는 기술이다. 실선 화살표는 앞 방법을 직접 고치거나 넓힌 관계, 점선은 아이디어를 물려받은 관계다. 대표 연결만 골랐다. 연도는 이 저장소 문서에 옮긴 원 논문 발췌와 Baydin 외 2018 서베이 3.3절로 확인했다. 그림은 `uv run python src/draw_lineage.py`로 다시 만든다.*
+*그림: 가로축은 발표 연도(2005년 이후는 1년을 3배 너비로 그림). 상자가 겹치지 않게 가로 위치를 몇 년씩 옮긴 것이 있으니, 정확한 연도는 상자 안 숫자를 본다. 수치 미분·기호 미분은 한 사람의 발명이 아니라서 연도를 적지 않았다. 빨간 테두리 + 굵은 글씨가 이 과제가 쓰는 기술이다. 실선 화살표는 앞 방법을 직접 고치거나 넓힌 관계, 점선은 아이디어를 물려받은 관계다. 대표 연결만 골랐다. 연도는 이 저장소 문서에 옮긴 원 논문 발췌와 Baydin 외 2018 서베이 3.3절로 확인했다. 그림은 `uv run python src/experiments/draw_lineage.py`로 다시 만든다.*
 
 **갈래별로 무엇이 바뀌었나**
 

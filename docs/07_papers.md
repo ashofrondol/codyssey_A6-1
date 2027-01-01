@@ -22,7 +22,7 @@
 | 자동 미분 개념 정리, 수치·기호 미분과 비교 | 위 전체, `src/core/gradcheck.py` | Baydin 외 2018 서베이 | 확인 | [계산 그래프](01_autograd.md#원-논문에서-계산-그래프와-자동-미분) |
 | 역전파와 Momentum 갱신식 | `backward()`, `SGD(momentum=)` | Rumelhart, Hinton, Williams 1986 | 확인 (스캔본) | [역전파](01_autograd.md#원-논문에서-역전파), [Momentum](03_training.md#원-논문에서-momentum) |
 | 연산자 오버로딩으로 그래프 만들기 | `Tensor.__add__`, `__mul__`, `__matmul__` | Paszke 외 2019 (PyTorch) | 확인 | [계산 그래프](01_autograd.md#원-논문에서-계산-그래프와-자동-미분) |
-| 수치 미분 기울기 검증 (중심 차분, 상대 오차) | `src/core/gradcheck.py`, `src/gradient_check.py` | Baydin 외 2018 (오차 분석), CS231n 강의 노트 | 확인 | [기울기 검증](02_gradient_check.md#원-논문에서-기울기-검증) |
+| 수치 미분 기울기 검증 (중심 차분, 상대 오차) | `src/core/gradcheck.py`, `src/steps/gradient_check.py` | Baydin 외 2018 (오차 분석), CS231n 강의 노트 | 확인 | [기울기 검증](02_gradient_check.md#원-논문에서-기울기-검증) |
 | Random 초기화의 원래 목적 (대칭 깨기) | `init.random_normal`, 비교용 `init.zeros` | Rumelhart 외 1986 | 확인 (스캔본) | [대칭 깨기](04_initialization.md#원-논문에서-대칭-깨기) |
 | 입력 개수로 크기 맞추기 (표준편차 1/√n_in) | (이 과제는 쓰지 않음. Xavier·He의 출발점) | LeCun 외 1998 | 확인 | [가중치 초기화](04_initialization.md#원-논문에서-가중치-초기화) |
 | Xavier 초기화 | `init.xavier_normal` | Glorot & Bengio 2010 | 확인 | [가중치 초기화](04_initialization.md#원-논문에서-가중치-초기화) |

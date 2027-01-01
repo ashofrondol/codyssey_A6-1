@@ -1,6 +1,6 @@
 """규제(regularization) 비교 실험: L2, L1, AdamW, Max-norm, Dropout, 조기 종료.
 
-    uv run python src/experiment_regularization.py      # 약 30분. 로그 logs/experiment_regularization.log
+    uv run python src/experiments/experiment_regularization.py      # 약 30분. 로그 logs/experiment_regularization.log
                                                          # 그림 figures/reg_*.png
 
 조건은 보너스 실험(experiment_bonus.py 1)과 같다: MNIST 학습 데이터 1,000장, 784 → 512 → 512 → 10 (ReLU, He),
@@ -10,7 +10,9 @@ Adam lr 0.001, batch 64, 100 epoch, seed 0. 과적합이 잘 일어나도록 일
 검증 데이터로 따로 떼어 100 epoch 뒤 검증 정확도가 가장 높은 값을 골랐다. 테스트 10,000장은 마지막 보고에만 쓴다.
 """
 
+import sys
 import time
+from pathlib import Path
 
 import matplotlib
 
@@ -18,11 +20,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 import nn
 import optim
 from core import Tensor, no_grad
 from data_utils import DataLoader, load_mnist
-from experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
+from steps.experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
 from utils import FIG_DIR, Logger
 
 EPOCHS = 100

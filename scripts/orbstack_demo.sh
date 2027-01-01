@@ -46,19 +46,19 @@ say() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 # 과제별 단계
 # -----------------------------------------------------------------------------
 demo_steps() {
-  step '모든 레이어의 기울기 검증' 'uv run python src/gradient_check.py'
-  step 'XOR 학습 (He 초기화)' 'uv run python src/train_xor.py'
-  step 'XOR 학습 실패 재현 (Zero 초기화)' 'uv run python src/train_xor.py --init zero'
-  step 'MNIST 1 epoch 학습 (데이터 약 11.6MB 자동)' 'uv run python src/train_mnist.py'
+  step '모든 레이어의 기울기 검증' 'uv run python src/steps/gradient_check.py'
+  step 'XOR 학습 (He 초기화)' 'uv run python src/steps/train_xor.py'
+  step 'XOR 학습 실패 재현 (Zero 초기화)' 'uv run python src/steps/train_xor.py --init zero'
+  step 'MNIST 1 epoch 학습 (데이터 약 11.6MB 자동)' 'uv run python src/steps/train_mnist.py'
 }
 
 full_steps() {
-  step '초기화 비교 실험' 'uv run python src/experiment_init.py'
-  step '(보너스) Dropout·L2, 활성화 함수 (7~8분)' 'uv run python src/experiment_bonus.py'
-  step '구조 그림' 'uv run python src/draw_architecture.py'
-  step '활성화 함수 그림' 'uv run python src/draw_activations.py'
-  step '(보너스) 규제 7종 (15분)' 'uv run python src/experiment_regularization.py'
-  step '계보 그림' 'uv run python src/draw_lineage.py'
+  step '초기화 비교 실험' 'uv run python src/steps/experiment_init.py'
+  step '(보너스) Dropout·L2, 활성화 함수 (7~8분)' 'uv run python src/experiments/experiment_bonus.py'
+  step '구조 그림' 'uv run python src/experiments/draw_architecture.py'
+  step '활성화 함수 그림' 'uv run python src/experiments/draw_activations.py'
+  step '(보너스) 규제 7종 (15분)' 'uv run python src/experiments/experiment_regularization.py'
+  step '계보 그림' 'uv run python src/experiments/draw_lineage.py'
 }
 
 serve_app() {

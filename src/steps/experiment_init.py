@@ -1,6 +1,6 @@
 """초기화 비교 실험: Zero / Random / He (+ Xavier)가 학습에 주는 영향을 재현하고 그래프로 남긴다.
 
-    uv run python src/experiment_init.py        # 약 1분. 그래프는 figures/, 로그는 logs/experiment_init.log
+    uv run python src/steps/experiment_init.py        # 약 1분. 그래프는 figures/, 로그는 logs/experiment_init.log
 
 실험 구성
   A. XOR (명세 필수): 2 → 8 (ReLU) → 1, 100 epoch, seed 20개. 명세 예시처럼 Loss 곡선을 한 그래프에 겹친다.
@@ -9,7 +9,9 @@
   D. 깊은 신경망의 신호 크기: 10층 ReLU에서 층마다 활성값과 기울기의 크기를 잰다 (소실·폭주).
 """
 
+import sys
 import warnings
+from pathlib import Path
 
 import matplotlib
 
@@ -17,11 +19,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 import nn
 import optim
 from core import Tensor, no_grad
 from data_utils import DataLoader, load_mnist, make_xor
-from train_xor import train as train_xor
+from steps.train_xor import train as train_xor
 from utils import FIG_DIR, Logger
 
 from matplotlib import font_manager

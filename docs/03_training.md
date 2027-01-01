@@ -128,7 +128,7 @@ v̂  = v / (1 − β₂ᵗ)
 
 ## 사용 예시
 
-아래 코드는 `src/` 폴더 안에서 실행한다(`cd src` 후 `uv run python`). 실행 스크립트들도 `src/`에 있어서 같은 방식으로 `core`, `nn`, `optim`을 불러온다.
+아래 코드는 `src/` 폴더 안에서 실행한다(`cd src` 후 `uv run python`). `src/steps/`, `src/experiments/`의 실행 스크립트는 첫머리에서 `src/`를 찾는 길에 넣으므로, 어느 폴더에서 실행해도 `core`, `nn`, `optim`을 불러온다.
 
 **1. Tensor 생성 → 연산 → backward**: 코드는 [README의 사용 예시 1](../README.md#사용-예시)에 있다. x = (1, 2), W = (0.5, −1), b = 0.1이고, z = −1.4, y = σ(z) = 0.1978, loss = (y − 1)²이다.
 

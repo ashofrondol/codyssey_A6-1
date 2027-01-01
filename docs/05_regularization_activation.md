@@ -67,7 +67,7 @@ Dropout과 L2가 처음 제안된 논문과 그 논문의 MNIST 결과는 아래
 | **Dropout** | 학습 때 뉴런을 확률 p로 끄고 남은 것을 1/(1 − p)배 (`Dropout(p)`) | 어느 뉴런도 다른 뉴런에 기댈 수 없게 해 함께 외우는 것을 막는다 | p = 0.5면 매 걸음 뉴런 512개 중 약 256개만 일한다 |
 | **조기 종료** | 검증 정확도가 가장 높았던 epoch의 모델을 쓴다 | 외우기 시작하기 전에 멈춘다 | 아래 실험의 "검증 최고 epoch" |
 
-**비교 실험** (`src/experiment_regularization.py`, [로그](../logs/experiment_regularization.log)): 위 보너스 실험과 같은 조건(MNIST 1,000장, 784 → 512 → 512 → 10, Adam lr 0.001, 100 epoch, seed 0)에서 규제마다 세기를 3\~4가지로 바꿔 학습했다. 세기는 테스트가 아니라, 학습에 쓰지 않은 MNIST 학습 이미지 10,000장(검증 데이터)의 정확도로 골랐다.
+**비교 실험** (`src/experiments/experiment_regularization.py`, [로그](../logs/experiment_regularization.log)): 위 보너스 실험과 같은 조건(MNIST 1,000장, 784 → 512 → 512 → 10, Adam lr 0.001, 100 epoch, seed 0)에서 규제마다 세기를 3\~4가지로 바꿔 학습했다. 세기는 테스트가 아니라, 학습에 쓰지 않은 MNIST 학습 이미지 10,000장(검증 데이터)의 정확도로 골랐다.
 
 | 규제 | 시도한 세기 | 검증으로 고른 값 | 테스트 정확도 | 규제 없음 대비 | 학습-테스트 차이 | FC1 가중치 중 \|w\| < 0.001 |
 |---|---|---|---|---|---|---|
@@ -193,7 +193,7 @@ L1 벌점의 원전인 Tibshirani 1996(Lasso)은 원문을 받지 못해 요약�
 | 순서 무관, 사전 학습 없음 | Srivastava 외 2014, *Dropout* (Table 2) | FC 2층 8192-8192 (ReLU) + Dropout + max-norm | 0.95% |
 | 순서 무관, 사전 학습 사용 | Srivastava 외 2014 (Table 2) | DBM 사전 학습 500-500-2000 + Dropout 미세 조정 | 0.79% |
 | 순서 무관, Ladder Network | Pezeshki 외 2016, *Deconstructing the Ladder Network Architecture* | FC 기반 Ladder Network (잡음을 넣고 되살리는 보조 목표를 함께 학습) | 0.57% |
-| (참고) 이 과제 | `src/train_mnist.py` | FC 784-256-128-10, Adam, **1 epoch** | 3.36% (정확도 96.64%) |
+| (참고) 이 과제 | `src/steps/train_mnist.py` | FC 784-256-128-10, Adam, **1 epoch** | 3.36% (정확도 96.64%) |
 
 **Cireşan 외 2010의 방법** (0.35%): 특별한 기법 없이 "크게, 깊게, 오래" 학습했다.
 - 층마다 뉴런을 수천 개씩 넣은 FC 6층(활성화는 tanh), 합성곱도 사전 학습도 쓰지 않았다.
@@ -232,7 +232,7 @@ MNIST 1 epoch(SGD)의 테스트 정확도는 다음과 같다.
 
 ![활성화 함수의 모양과 미분](../figures/activations.png)
 
-실선이 함수, 점선이 미분이다. 미분은 손으로 쓴 식이 아니라 이 프레임워크의 `backward()`로 구한 값이다(`uv run python src/draw_activations.py`).
+실선이 함수, 점선이 미분이다. 미분은 손으로 쓴 식이 아니라 이 프레임워크의 `backward()`로 구한 값이다(`uv run python src/experiments/draw_activations.py`).
 
 **왜 활성화 함수가 필요한가**: 활성화 없이 FC만 쌓으면 아무리 깊어도 결국 FC 하나와 같다. 예를 들어 y = 2x를 하고 다시 3배 하면 y = 6x로, 한 번 곱한 것과 같다. 활성화 함수가 중간중간 "꺾어" 줘야 XOR처럼 직선 하나로 나눌 수 없는 문제를 풀 수 있다.
 

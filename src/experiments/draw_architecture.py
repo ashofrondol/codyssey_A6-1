@@ -1,6 +1,6 @@
 """모델 아키텍처 그림: AlexNet 논문(Krizhevsky et al., 2012) Figure 2처럼 층마다 출력을 3D 상자로 그린다.
 
-    uv run python src/draw_architecture.py      # 몇 초. figures/arch_*.png 세 장
+    uv run python src/experiments/draw_architecture.py      # 몇 초. figures/arch_*.png 세 장
 
 - 상자 하나 = 한 층의 출력. 높이는 뉴런 수의 제곱근에 비례한다(784개가 10개보다 약 9배 높다).
 - 상자 사이의 부채꼴 선 = 완전연결(앞 층의 모든 뉴런이 다음 층의 모든 뉴런과 연결).
@@ -11,6 +11,9 @@
 - 층 크기는 각 스크립트의 nn.mlp([...]) 호출과 같다(train_mnist.py, train_xor.py, experiment_*.py).
 """
 
+import sys
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -18,8 +21,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, Polygon
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 from data_utils import load_mnist
-from experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
+from steps.experiment_init import plain_log_axis  # noqa: F401  (한글 글꼴 설정도 함께 불러온다)
 from utils import FIG_DIR
 
 DEPTH = (0.35, 0.25)  # 상자의 깊이 방향(오른쪽 위로 비스듬히)
@@ -141,7 +145,7 @@ def main():
              ["Input", "Flatten", "FC1", "FC2", "Output"],
              ["input", "flat", "hidden", "hidden", "out"],
              ["", "ReLU", "ReLU", "Softmax"], scale=0.16, gap=2.6,
-             title="MNIST 분류 모델 (src/train_mnist.py): 784 → 256 → 128 → 10, He 초기화, Adam", image=digit)
+             title="MNIST 분류 모델 (src/steps/train_mnist.py): 784 → 256 → 128 → 10, He 초기화, Adam", image=digit)
     legend(fig, image=True)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(f"{FIG_DIR}/arch_mnist.png", bbox_inches="tight", dpi=150)
@@ -151,7 +155,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7.5, 3.6))
     draw_mlp(ax, [2, 8, 1], ["Input (x₁, x₂)", "FC1", "Output"], ["flat", "hidden", "out"],
              ["ReLU", "Sigmoid"], scale=0.55, gap=2.4,
-             title="XOR 모델 (src/train_xor.py): 2 → 8 → 1, BCE 손실")
+             title="XOR 모델 (src/steps/train_xor.py): 2 → 8 → 1, BCE 손실")
     legend(fig)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(f"{FIG_DIR}/arch_xor.png", bbox_inches="tight", dpi=150)

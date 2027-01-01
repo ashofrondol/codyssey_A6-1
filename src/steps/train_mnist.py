@@ -1,17 +1,20 @@
 """MNIST 분류: 손글씨 숫자 60,000장으로 1 epoch 학습하고 테스트 10,000장으로 정확도를 잰다.
 
-    uv run python src/train_mnist.py                     # 784 → 256 → 128 → 10, He, Adam, 1 epoch
-    uv run python src/train_mnist.py --epochs 3 --init xavier
+    uv run python src/steps/train_mnist.py                     # 784 → 256 → 128 → 10, He, Adam, 1 epoch
+    uv run python src/steps/train_mnist.py --epochs 3 --init xavier
 
 데이터는 data_utils.mnist가 UBYTE 파일을 직접 파싱해 읽고, DataLoader가 미니배치로 자른다.
 성공 기준(명세): 1 epoch 정확도 80% 이상.
 """
 
 import argparse
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 import nn
 import optim
 from core import Tensor, no_grad

@@ -1,6 +1,6 @@
 """Gradient Checking: 모든 연산과 레이어의 역전파 기울기를 수치 미분과 비교한다.
 
-    uv run python src/gradient_check.py          # 결과를 화면과 logs/gradient_check.log에 남긴다
+    uv run python src/steps/gradient_check.py          # 결과를 화면과 logs/gradient_check.log에 남긴다
 
 판정: 상대 오차 ‖역전파 − 수치‖ / (‖역전파‖ + ‖수치‖) ≤ 1e-7 이면 통과 (수치 미분 ε = 1e-5).
 하나라도 넘으면 종료 코드 1로 끝난다(자동 검사에 쓸 수 있도록).
@@ -14,9 +14,11 @@
 """
 
 import sys
+from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 import nn
 from core import Tensor, check_gradients
 from core.gradcheck import EPS

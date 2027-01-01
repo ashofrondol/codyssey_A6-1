@@ -1,12 +1,12 @@
 """우리 프레임워크와 PyTorch를 같은 가중치·같은 입력으로 비교한다 (값이 같은가, 얼마나 빠른가).
 
-    uv run --with torch python src/compare_pytorch.py     # 1분 안팎. 로그는 logs/compare_pytorch.log
+    uv run --with torch python src/experiments/compare_pytorch.py     # 1분 안팎. 로그는 logs/compare_pytorch.log
 
 PyTorch는 비교에만 쓰므로 프로젝트 의존성에는 넣지 않았다(`--with torch`로 그때만 설치해 실행).
 Intel Mac은 최신 PyTorch 배포판이 없어서 아래처럼 Python 3.12 + PyTorch 2.2.2로 실행한다(로그는 이 방법으로 만들었다).
 
     uv run --no-project --python 3.12 --with "torch==2.2.2" --with "numpy<2" --with matplotlib \
-        python src/compare_pytorch.py
+        python src/experiments/compare_pytorch.py
 
 1. 순전파·역전파: MNIST 64장, 784 → 256 → 128 → 10 (ReLU), float64. logits, loss, 모든 기울기의 최대 차이.
 2. 옵티마이저: SGD(momentum 0.9)와 Adam을 같은 배치 열로 30걸음 돌린 뒤 파라미터 최대 차이.
@@ -14,11 +14,14 @@ Intel Mac은 최신 PyTorch 배포판이 없어서 아래처럼 Python 3.12 + Py
 4. 속도: float32, 배치 64로 1 epoch(938걸음) 학습 시간. PyTorch는 스레드 1개와 기본값 두 경우.
 """
 
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/를 찾는 길에 넣는다
 import nn
 import optim
 from core import Tensor
